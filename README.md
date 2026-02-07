@@ -1,5 +1,13 @@
 # AIMS - AI Marine Engineering System
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
+![LaTeX](https://img.shields.io/badge/LaTeX-008080?logo=latex&logoColor=white)
+
 An intelligent diagnostic dashboard for marine engine faults that transforms raw sensor data into actionable maintenance intelligence. AIMS uses machine learning to predict specific fault types and provides explainable AI insights to help engineering teams make proactive, data-driven maintenance decisions.
 
 ## Overview

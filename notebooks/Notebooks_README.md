@@ -1,5 +1,9 @@
 # AIMS Model Training Notebooks
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
+
 This directory contains Jupyter notebooks for the complete machine learning pipeline: data exploration, preprocessing, model training, and explainability analysis.
 
 ## Notebook Execution Order

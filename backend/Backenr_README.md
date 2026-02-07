@@ -1,5 +1,9 @@
 # AIMS Backend API
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+
 FastAPI-based REST API for marine engine fault prediction with explainable AI.
 
 ## Overview
