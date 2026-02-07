@@ -70,11 +70,11 @@ const ExplainabilityDisplay = ({ shapValues }) => {
 
             <div className="shap-legend">
                 <div className="legend-item">
-                    <span className="legend-color positive"></span>
+                    <span className="legend-color positive" aria-hidden="true"></span>
                     <span>Positive (pushes toward fault)</span>
                 </div>
                 <div className="legend-item">
-                    <span className="legend-color negative"></span>
+                    <span className="legend-color negative" aria-hidden="true"></span>
                     <span>Negative (pushes away from fault)</span>
                 </div>
             </div>

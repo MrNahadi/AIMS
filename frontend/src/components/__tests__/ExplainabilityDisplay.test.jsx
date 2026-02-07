@@ -14,30 +14,46 @@ describe('ExplainabilityDisplay', () => {
         'Cylinder1_Exhaust_Temp': 0.18
     };
 
-    test('renders bar chart with mock SHAP values', () => {
+    test('renders with correct headers', () => {
         render(<ExplainabilityDisplay shapValues={mockShapValues} />);
 
-        // Check that the component renders
+        // Check for headers
         expect(screen.getByText(/Feature Importance \(SHAP Values\)/i)).toBeInTheDocument();
 
-        // Check for legend items
+        // Check for legend
         expect(screen.getByText(/Positive \(pushes toward fault\)/i)).toBeInTheDocument();
         expect(screen.getByText(/Negative \(pushes away from fault\)/i)).toBeInTheDocument();
     });
 
-    test('renders chart component', () => {
+    test('renders feature labels', () => {
+        render(<ExplainabilityDisplay shapValues={mockShapValues} />);
+
+        expect(screen.getByText('Oil_Temp')).toBeInTheDocument();
+        expect(screen.getByText('Vibration_X')).toBeInTheDocument();
+        // Check that values are displayed (rounded)
+        expect(screen.getByText('0.230')).toBeInTheDocument();
+    });
+
+    test('renders custom chart structure', () => {
         const { container } = render(<ExplainabilityDisplay shapValues={mockShapValues} />);
 
-        // Check that the chart container renders
-        const chartContainer = container.querySelector('.recharts-responsive-container');
+        // Check for custom chart container
+        const chartContainer = container.querySelector('.shap-chart-container');
         expect(chartContainer).toBeInTheDocument();
+
+        // Check for bar rows (should limit to top 8)
+        const bars = container.querySelectorAll('.bar-row');
+        expect(bars.length).toBe(8);
+
+        // Check for center line
+        const centerLines = container.querySelectorAll('.center-line');
+        expect(centerLines.length).toBe(8);
     });
 
     test('displays interpretation guide', () => {
         render(<ExplainabilityDisplay shapValues={mockShapValues} />);
 
         expect(screen.getByText(/How to interpret:/i)).toBeInTheDocument();
-        expect(screen.getByText(/Features with larger absolute SHAP values/i)).toBeInTheDocument();
     });
 
     test('displays no data message when no SHAP values provided', () => {
@@ -50,35 +66,5 @@ describe('ExplainabilityDisplay', () => {
         render(<ExplainabilityDisplay shapValues={{}} />);
 
         expect(screen.getByText(/No SHAP values available/i)).toBeInTheDocument();
-    });
-
-    test('renders with positive and negative values', () => {
-        const { container } = render(<ExplainabilityDisplay shapValues={mockShapValues} />);
-
-        // Check that the chart container renders
-        const chartContainer = container.querySelector('.recharts-responsive-container');
-        expect(chartContainer).toBeInTheDocument();
-    });
-
-    test('handles mixed positive and negative SHAP values', () => {
-        const mixedShapValues = {
-            'Feature_A': 0.5,
-            'Feature_B': -0.3,
-            'Feature_C': 0.2,
-            'Feature_D': -0.1
-        };
-
-        render(<ExplainabilityDisplay shapValues={mixedShapValues} />);
-
-        // Component should render without errors
-        expect(screen.getByText(/Feature Importance/i)).toBeInTheDocument();
-    });
-
-    test('renders chart with SHAP values', () => {
-        const { container } = render(<ExplainabilityDisplay shapValues={mockShapValues} />);
-
-        // Check that the chart container renders
-        const chartContainer = container.querySelector('.recharts-responsive-container');
-        expect(chartContainer).toBeInTheDocument();
     });
 });

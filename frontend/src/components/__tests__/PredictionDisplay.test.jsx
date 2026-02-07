@@ -14,7 +14,7 @@ describe('PredictionDisplay', () => {
         'Vibration Anomaly': 0.001
     };
 
-    test('renders donut chart with mock probabilities', () => {
+    test('renders with correct headers', () => {
         render(
             <PredictionDisplay
                 probabilities={mockProbabilities}
@@ -22,14 +22,11 @@ describe('PredictionDisplay', () => {
             />
         );
 
-        // Check that the component renders
-        expect(screen.getByText(/Fault Prediction/i)).toBeInTheDocument();
-
-        // Check that the predicted label is displayed
-        expect(screen.getByText('Normal')).toBeInTheDocument();
+        expect(screen.getByText(/DIAGNOSTIC RESULT/i)).toBeInTheDocument();
+        expect(screen.getByText(/CONFIDENCE INTERVAL:/i)).toBeInTheDocument();
     });
 
-    test('predicted label displays correctly', () => {
+    test('displays main prediction label correctly', () => {
         render(
             <PredictionDisplay
                 probabilities={mockProbabilities}
@@ -37,67 +34,13 @@ describe('PredictionDisplay', () => {
             />
         );
 
-        // Check for the predicted fault label
-        expect(screen.getByText(/Predicted Fault:/i)).toBeInTheDocument();
-        expect(screen.getByText('Normal')).toBeInTheDocument();
+        // Filter for the main label with specific class
+        const labels = screen.getAllByText('Normal');
+        const mainLabel = labels.find(el => el.classList.contains('fault-label'));
+        expect(mainLabel).toBeInTheDocument();
     });
 
-    test('displays confidence percentage', () => {
-        render(
-            <PredictionDisplay
-                probabilities={mockProbabilities}
-                predictionLabel="Normal"
-            />
-        );
-
-        // Check that confidence is displayed (95%)
-        expect(screen.getByText(/Confidence: 95.0%/i)).toBeInTheDocument();
-    });
-
-    test('highest probability slice is highlighted with high confidence badge', () => {
-        render(
-            <PredictionDisplay
-                probabilities={mockProbabilities}
-                predictionLabel="Normal"
-            />
-        );
-
-        // The label value should have the high-confidence class when > 90%
-        const labelValue = screen.getByText('Normal');
-        expect(labelValue).toHaveClass('label-value');
-        expect(labelValue).toHaveClass('high-confidence');
-    });
-
-    test('displays medium confidence for lower probabilities', () => {
-        const lowConfidenceProbabilities = {
-            'Normal': 0.60,
-            'Fuel Injection Fault': 0.35,
-            'Cooling System Fault': 0.02,
-            'Turbocharger Fault': 0.01,
-            'Bearing Wear': 0.01,
-            'Lubrication Oil Degradation': 0.005,
-            'Air Intake Restriction': 0.003,
-            'Vibration Anomaly': 0.002
-        };
-
-        render(
-            <PredictionDisplay
-                probabilities={lowConfidenceProbabilities}
-                predictionLabel="Normal"
-            />
-        );
-
-        const labelValue = screen.getByText('Normal');
-        expect(labelValue).toHaveClass('medium-confidence');
-    });
-
-    test('displays no data message when no probabilities provided', () => {
-        render(<PredictionDisplay probabilities={null} predictionLabel={null} />);
-
-        expect(screen.getByText(/No prediction available/i)).toBeInTheDocument();
-    });
-
-    test('renders chart component', () => {
+    test('renders probability bars', () => {
         const { container } = render(
             <PredictionDisplay
                 probabilities={mockProbabilities}
@@ -105,8 +48,91 @@ describe('PredictionDisplay', () => {
             />
         );
 
-        // Check that the chart container renders
-        const chartContainer = container.querySelector('.recharts-responsive-container');
-        expect(chartContainer).toBeInTheDocument();
+        const chartSection = container.querySelector('.chart-section');
+        expect(chartSection).toBeInTheDocument();
+
+        const bars = container.querySelectorAll('.bar-label-row');
+        expect(bars.length).toBe(5);
+
+        // Use getAllByText because label appears in list
+        const fuelLabels = screen.getAllByText('Fuel Injection Fault');
+        expect(fuelLabels.length).toBeGreaterThan(0);
+    });
+
+    test('Apply warning class for minor fault', () => {
+        const { container } = render(
+            <PredictionDisplay
+                probabilities={mockProbabilities}
+                predictionLabel="Fuel Injection Fault"
+            />
+        );
+
+        expect(container.firstChild).toHaveClass('warning');
+        expect(screen.getAllByText('Fuel Injection Fault').length).toBeGreaterThan(0);
+    });
+
+    test('Apply critical class for critical fault', () => {
+        const { container } = render(
+            <PredictionDisplay
+                probabilities={mockProbabilities}
+                predictionLabel="Bearing Wear"
+            />
+        );
+
+        expect(container.firstChild).toHaveClass('critical');
+    });
+
+    test('Apply critical class for critical fault (Oil Degradation)', () => {
+        const { container } = render(
+            <PredictionDisplay
+                probabilities={mockProbabilities}
+                predictionLabel="Lubrication Oil Degradation"
+            />
+        );
+
+        expect(container.firstChild).toHaveClass('critical');
+    });
+
+    test('Apply critical class for Multiple Faults', () => {
+        const { container } = render(
+            <PredictionDisplay
+                probabilities={mockProbabilities}
+                predictionLabel="Multiple Faults"
+            />
+        );
+
+        expect(container.firstChild).toHaveClass('critical');
+    });
+
+    test('displays no data message when no probabilities provided', () => {
+        render(<PredictionDisplay probabilities={null} predictionLabel={null} />);
+
+        expect(screen.getByText(/SYSTEM STANDBY/i)).toBeInTheDocument();
+    });
+
+    test('shows View Details button only if hasShapValues is true', () => {
+        const onViewDetails = jest.fn();
+
+        const { rerender } = render(
+            <PredictionDisplay
+                probabilities={mockProbabilities}
+                predictionLabel="Normal"
+                hasShapValues={false}
+                onViewDetails={onViewDetails}
+            />
+        );
+
+        expect(screen.queryByText(/View Explainability Matrix/i)).not.toBeInTheDocument();
+
+        rerender(
+            <PredictionDisplay
+                probabilities={mockProbabilities}
+                predictionLabel="Normal"
+                hasShapValues={true}
+                onViewDetails={onViewDetails}
+            />
+        );
+
+        expect(screen.getByText(/View Explainability Matrix/i)).toBeInTheDocument();
     });
 });

@@ -1,136 +1,167 @@
 import React from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import './PredictionDisplay.css';
 
-const COLORS = [
-    '#4caf50', // Normal - green
-    '#ff9800', // Fuel Injection Fault - orange
-    '#2196f3', // Cooling System Fault - blue
-    '#f44336', // Turbocharger Fault - red
-    '#9c27b0', // Bearing Wear - purple
-    '#ff5722', // Lubrication Oil Degradation - deep orange
-    '#795548', // Air Intake Restriction - brown
-    '#e91e63'  // Vibration Anomaly - pink
-];
+const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapValues, recommendations, onViewDetails, hasShapValues }) => {
+    // Generate data for the chart from probabilities object
+    const chartData = probabilities
+        ? Object.entries(probabilities)
+            .map(([name, value]) => ({ name, value: value * 100 }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 5) // Top 5 probabilities
+        : [];
 
-const PredictionDisplay = ({ probabilities, predictionLabel, onViewDetails, hasShapValues }) => {
-    if (!probabilities || !predictionLabel) {
+    const getStatusIcon = (label) => {
+        if (!label || label === 'Normal') return <div className="success-icon" aria-hidden="true">✓</div>;
+        if (['Fuel Injection Fault', 'Cooling System Fault', 'Air Intake Restriction', 'Turbocharger Fault'].includes(label)) {
+            return <div className="warning-icon" aria-hidden="true">⚠️</div>;
+        }
+        return <div className="alert-icon" aria-hidden="true">⚠️</div>;
+    };
+
+    const getStatusClass = (label) => {
+        if (!label) return '';
+        if (label === 'Normal') return 'normal';
+        if (['Fuel Injection Fault', 'Cooling System Fault', 'Air Intake Restriction', 'Turbocharger Fault'].includes(label)) {
+            return 'warning';
+        }
+        return 'critical';
+    };
+
+    const getStatusColor = (label) => {
+        if (!label || label === 'Normal') return '#22c55e'; // success
+        if (['Fuel Injection Fault', 'Cooling System Fault', 'Air Intake Restriction', 'Turbocharger Fault'].includes(label)) {
+            return '#ffb700'; // warning
+        }
+        return '#ef4444'; // danger
+    };
+
+    const handleExportReport = async () => {
+        if (!predictionLabel || !sensorValues) return;
+
+        try {
+            const response = await fetch('http://localhost:8000/report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    fault_type: predictionLabel,
+                    sensor_data: sensorValues,
+                    shap_values: shapValues || null,
+                    probabilities: probabilities || null,
+                    recommendations: recommendations || null,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Report generation failed');
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AIMS_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        } catch (error) {
+            console.error('Error exporting report:', error);
+            alert('Failed to export report. Please try again.');
+        }
+    };
+
+    if (!predictionLabel) {
         return (
             <div className="prediction-display">
                 <div className="status-section no-prediction">
-                    <div className="status-icon">⏳</div>
-                    <div className="status-message">No prediction available</div>
-                    <p className="status-detail">Please analyze sensor data to detect faults</p>
+                    <span className="status-message">SYSTEM STANDBY</span>
+                    <p className="status-detail">Waiting for sensor data analysis…</p>
                 </div>
             </div>
         );
     }
 
-    // Transform probabilities object into array format
-    const chartData = Object.entries(probabilities).map(([name, value]) => ({
-        name,
-        value: parseFloat((value * 100).toFixed(2))
-    }));
-
-    // Find the maximum probability
-    const maxProb = Math.max(...chartData.map(d => d.value));
-
-    // Define which fault types are critical based on severity
-    const criticalFaults = [
-        'Bearing Wear',
-        'Turbocharger Fault',
-        'Vibration Anomaly'
-    ];
-
-    const isCritical = criticalFaults.includes(predictionLabel) || (maxProb >= 98 && predictionLabel !== 'Normal');
-    const isNormal = predictionLabel === 'Normal';
-
-    // Sort data for bar labels (top 5)
-    const sortedData = [...chartData].sort((a, b) => b.value - a.value).slice(0, 5);
+    const confidence = probabilities ? (probabilities[predictionLabel] * 100).toFixed(1) : 0;
 
     return (
-        <div className={`prediction-display ${isCritical ? 'critical' : ''} ${isNormal ? 'normal' : ''}`}>
+        <div className={`prediction-display ${getStatusClass(predictionLabel)}`}>
             <div className="status-section">
-                {isCritical && (
-                    <>
-                        <div className="alert-icon">⚠️</div>
-                        <h2 className="alert-title">CRITICAL FAULT DETECTED</h2>
-                    </>
-                )}
-                {isNormal && (
-                    <>
-                        <div className="success-icon">✓</div>
-                        <h2 className="success-title">SYSTEM NORMAL</h2>
-                    </>
-                )}
-                {!isCritical && !isNormal && (
-                    <>
-                        <div className="warning-icon">⚠️</div>
-                        <h2 className="warning-title">FAULT DETECTED</h2>
-                    </>
-                )}
-
-                <div className="fault-label">{predictionLabel}</div>
+                {getStatusIcon(predictionLabel)}
+                <h3 className={predictionLabel === 'Normal' ? 'success-title' : 'alert-title'}>
+                    DIAGNOSTIC RESULT
+                </h3>
+                <div className="fault-label">
+                    {predictionLabel}
+                </div>
                 <div className="confidence-display">
-                    Confidence: <strong>{maxProb.toFixed(1)}%</strong>
+                    CONFIDENCE INTERVAL: <strong>{confidence}%</strong>
                 </div>
             </div>
 
             <div className="chart-section">
-                <div className="chart-container">
-                    <ResponsiveContainer width="100%" height={200}>
-                        <PieChart>
-                            <Pie
-                                data={chartData}
-                                cx="50%"
-                                cy="50%"
-                                innerRadius={60}
-                                outerRadius={85}
-                                paddingAngle={2}
-                                dataKey="value"
-                            >
-                                {chartData.map((entry, index) => (
-                                    <Cell
-                                        key={`cell-${index}`}
-                                        fill={COLORS[index % COLORS.length]}
-                                        stroke="none"
-                                    />
-                                ))}
-                            </Pie>
-                            <Tooltip
-                                formatter={(value) => `${value}%`}
-                                contentStyle={{
-                                    background: '#FFFFFF',
-                                    borderRadius: '8px',
-                                    border: '1px solid #E2E8F0',
-                                    boxShadow: '0px 4px 20px rgba(0, 0, 0, 0.05)'
+                {chartData.map((item, index) => (
+                    <div key={item.name} className="bar-label-row">
+                        <div
+                            className="bar-bg-fill"
+                            style={{
+                                width: `${item.value}%`,
+                                background: `rgba(${predictionLabel === 'Normal' ? '34, 197, 94' :
+                                    ['Fuel Injection Fault', 'Cooling System Fault', 'Air Intake Restriction', 'Turbocharger Fault'].includes(predictionLabel) ? '255, 183, 0' :
+                                        '239, 68, 68'
+                                    }, ${0.1 + (item.value / 200)})`
+                            }}
+                        />
+                        <div className="bar-label-left">
+                            <div
+                                className="bar-label-color"
+                                style={{
+                                    background: getStatusColor(predictionLabel)
                                 }}
                             />
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
-
-                <div className="bar-labels">
-                    {sortedData.map((entry, index) => (
-                        <div key={index} className="bar-label-row">
-                            <div className="bar-label-left">
-                                <span
-                                    className="bar-label-color"
-                                    style={{ backgroundColor: COLORS[chartData.findIndex(d => d.name === entry.name)] }}
-                                ></span>
-                                <span className="bar-label-name">{entry.name}</span>
-                            </div>
-                            <span className="bar-label-value">{entry.value.toFixed(1)}%</span>
+                            <span className="bar-label-name">{item.name}</span>
                         </div>
-                    ))}
-                </div>
+                        <span className="bar-label-value">{item.value.toFixed(1)}%</span>
+                    </div>
+                ))}
             </div>
 
-            {hasShapValues && (
-                <button className="view-details-btn" onClick={onViewDetails}>
-                    View Feature Importance
+            <div className="actions-section" style={{ display: 'flex', gap: '10px', marginTop: '1rem' }}>
+                {hasShapValues && (
+                    <button className="view-details-btn" onClick={onViewDetails} style={{ flex: 1 }}>
+                        View Explainability Matrix
+                    </button>
+                )}
+                <button
+                    className="export-btn"
+                    onClick={handleExportReport}
+                    style={{
+                        flex: 1,
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        color: 'white',
+                        padding: '0.75rem',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontWeight: '600',
+                        fontSize: '0.875rem',
+                        transition: 'all 0.2s ease',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.5rem'
+                    }}
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    EXPORT REPORT
                 </button>
-            )}
+            </div>
         </div>
     );
 };

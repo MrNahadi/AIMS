@@ -1,68 +1,78 @@
+/* === GLOSSARY MODAL - GLASSMORPHISM === */
 .glossary-overlay {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(10, 15, 26, 0.85);
+    backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1000;
     padding: var(--spacing-lg);
+    animation: fade-in 0.2s ease;
 }
 
 .glossary-modal {
-    background: var(--color-card-background);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), 0 0 60px rgba(193, 95, 60, 0.1);
     max-width: 700px;
     width: 100%;
     max-height: 85vh;
     display: flex;
     flex-direction: column;
+    animation: slide-up 0.3s ease;
 }
 
 .glossary-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--spacing-lg);
+    padding: var(--spacing-lg) var(--spacing-xl);
     border-bottom: 1px solid var(--color-border-light);
 }
 
 .glossary-header h2 {
+    font-family: var(--font-display);
     margin: 0;
-    font-size: var(--font-title-size);
-    font-weight: var(--font-title-weight);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
 }
 
 .close-btn {
-    background: transparent;
-    border: none;
-    font-size: 1.5rem;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-default);
+    font-size: 1.25rem;
     color: var(--color-text-secondary);
     cursor: pointer;
     padding: var(--spacing-sm);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: all var(--transition-normal);
     min-height: 44px;
     min-width: 44px;
 }
 
 .close-btn:hover {
-    background: var(--color-background);
+    background: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
     color: var(--color-text-primary);
+    box-shadow: var(--shadow-glow-accent);
 }
 
 .close-btn:focus {
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-info-light);
+    box-shadow: 0 0 0 3px var(--color-accent-glow);
 }
 
 .glossary-content {
@@ -89,16 +99,19 @@
 }
 
 .glossary-section h3 {
-    font-size: var(--font-title-size);
-    font-weight: var(--font-title-weight);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
     margin: 0 0 var(--spacing-md) 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 .glossary-section p {
     color: var(--color-text-secondary);
     font-size: var(--font-body-secondary-size);
-    line-height: 1.6;
+    line-height: 1.7;
     margin: 0 0 var(--spacing-md) 0;
 }
 
@@ -110,21 +123,23 @@
 
 .glossary-section li {
     margin-bottom: var(--spacing-xs);
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
 .glossary-section li strong {
-    color: var(--color-text-primary);
+    color: var(--color-accent-light);
     font-weight: var(--font-weight-semibold);
+    font-family: var(--font-mono);
 }
 
+/* === MOBILE BREAKPOINT === */
 @media (max-width: 768px) {
     .glossary-overlay {
         padding: var(--spacing-md);
     }
 
     .glossary-modal {
-        padding: var(--spacing-md);
+        max-height: 90vh;
     }
 
     .glossary-header {
@@ -132,14 +147,14 @@
     }
 
     .glossary-header h2 {
-        font-size: 1.25rem;
+        font-size: 0.875rem;
     }
 
     .glossary-content {
-        padding: var(--spacing-lg);
+        padding: var(--spacing-md);
     }
 
     .glossary-section h3 {
-        font-size: 1.125rem;
+        font-size: 0.8rem;
     }
 }

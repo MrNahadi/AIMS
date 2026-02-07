@@ -3,7 +3,7 @@ import SensorInputForm from './components/SensorInputForm';
 import PredictionDisplay from './components/PredictionDisplay';
 import SystemHealthRadar from './components/SystemHealthRadar';
 import MaintenanceRecommendations from './components/MaintenanceRecommendations';
-import GlossaryModal from './components/GlossaryModal';
+import GlossarySidePanel from './components/GlossarySidePanel';
 import ExplainabilityModal from './components/ExplainabilityModal';
 import './App.css';
 
@@ -12,6 +12,7 @@ function App() {
     const [probabilities, setProbabilities] = useState(null);
     const [shapValues, setShapValues] = useState(null);
     const [sensorValues, setSensorValues] = useState(null);
+    const [recommendations, setRecommendations] = useState(null);
     const [error, setError] = useState(null);
     const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
     const [isExplainabilityOpen, setIsExplainabilityOpen] = useState(false);
@@ -22,6 +23,7 @@ function App() {
             setProbabilities(predictionData.probabilities);
             setShapValues(predictionData.shap_values);
             setSensorValues(inputSensorValues);
+            setRecommendations(null); // Reset recommendations on new prediction
             setError(null);
         } catch (err) {
             setError('Failed to process prediction response');
@@ -32,38 +34,47 @@ function App() {
     return (
         <div className="app">
             <header className="app-header">
-                <div className="header-content">
-                    <div className="header-title">
-                        <h1>AIMS - AI Marine Engineering System</h1>
-                        <p>Engineer's Dashboard</p>
+                <div className="header-brand">
+                    <div className="header-logo-container">
+                        <img
+                            src="/mahoraga-logo-orange.svg"
+                            alt="AIMS Logo"
+                            className="header-logo"
+                        />
+                    </div>
+                    <div className="header-title-block">
+                        <div className="header-title">
+                            AIMS <span>{'//'}</span> CMD
+                        </div>
+                        <div className="header-subtitle">Marine Engineering AI v2.0</div>
+                    </div>
+                </div>
+
+                <div className="header-controls">
+                    <div className="status-indicator">
+                        <span className="status-dot"></span>
+                        <span>SYSTEM ONLINE</span>
                     </div>
                     <button
-                        className="info-icon-btn"
+                        className="data-bank-btn"
                         onClick={() => setIsGlossaryOpen(true)}
-                        aria-label="Open glossary"
-                        title="View glossary"
+                        aria-label="Open Data Bank"
                     >
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="16" x2="12" y2="12"></line>
-                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
                         </svg>
+                        DATA BANK
                     </button>
                 </div>
             </header>
 
             {error && (
                 <div className="app-error">
-                    <span className="error-icon">❌</span>
+                    <span className="error-icon">⚠️</span>
                     <span>{error}</span>
                 </div>
             )}
@@ -74,20 +85,28 @@ function App() {
                 </div>
 
                 <div className="app-right">
-                    <div className="charts-row">
+                    <div className="dashboard-row">
+                        <SystemHealthRadar sensorValues={sensorValues} />
                         <PredictionDisplay
                             probabilities={probabilities}
                             predictionLabel={predictionLabel}
+                            sensorValues={sensorValues}
+                            shapValues={shapValues}
+                            recommendations={recommendations}
                             onViewDetails={() => setIsExplainabilityOpen(true)}
                             hasShapValues={!!shapValues}
                         />
-                        <SystemHealthRadar sensorValues={sensorValues} />
                     </div>
-                    <MaintenanceRecommendations predictionLabel={predictionLabel} />
+                    <MaintenanceRecommendations
+                        predictionLabel={predictionLabel}
+                        sensorData={sensorValues}
+                        shapValues={shapValues}
+                        onRecommendationsReceived={setRecommendations}
+                    />
                 </div>
             </div>
 
-            <GlossaryModal
+            <GlossarySidePanel
                 isOpen={isGlossaryOpen}
                 onClose={() => setIsGlossaryOpen(false)}
             />

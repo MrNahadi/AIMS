@@ -1,93 +1,97 @@
+/* === EXPLAINABILITY MODAL - HOLOGRAPHIC OVERLAY === */
 .modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(3, 5, 8, 0.9);
+    backdrop-filter: blur(5px);
     display: flex;
-    align-items: center;
     justify-content: center;
-    z-index: 1000;
-    padding: var(--spacing-lg);
+    align-items: center;
+    z-index: var(--z-modal);
+    opacity: 0;
+    animation: fadeIn 0.3s forwards;
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
 }
 
 .explainability-modal {
-    background: var(--color-card-background);
-    border-radius: var(--radius-card);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    max-width: 900px;
-    width: 100%;
-    max-height: 90vh;
+    background: var(--bg-deep);
+    border: 1px solid var(--primary);
+    box-shadow: 0 0 40px rgba(193, 95, 60, 0.15), inset 0 0 20px rgba(193, 95, 60, 0.05);
+    width: 90%;
+    max-width: 1000px;
+    max-height: 85vh;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    position: relative;
+}
+
+/* Corner markers */
+.explainability-modal::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 20px;
+    height: 20px;
+    border-top: 3px solid var(--primary);
+    border-left: 3px solid var(--primary);
+}
+
+.explainability-modal::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 20px;
+    height: 20px;
+    border-bottom: 3px solid var(--primary);
+    border-right: 3px solid var(--primary);
 }
 
 .modal-header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: var(--spacing-xl);
-    border-bottom: 1px solid var(--color-border-light);
+    align-items: center;
+    padding: var(--spacing-lg);
+    border-bottom: 1px solid var(--border-light);
+    background: rgba(255, 255, 255, 0.02);
 }
 
 .modal-header h2 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text-primary);
+    text-shadow: 0 0 10px var(--primary-glow);
     margin: 0;
-    font-size: var(--font-title-size);
-    font-weight: var(--font-title-weight);
-    color: var(--color-text-primary);
 }
 
 .modal-close-btn {
     background: transparent;
-    border: none;
-    color: var(--color-text-secondary);
+    border: 1px solid var(--border-medium);
+    color: var(--text-secondary);
+    padding: 8px 16px;
     cursor: pointer;
-    padding: var(--spacing-sm);
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
     transition: all 0.2s;
-    min-width: 44px;
-    min-height: 44px;
 }
 
 .modal-close-btn:hover {
-    background: var(--color-background);
-    color: var(--color-text-primary);
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(193, 95, 60, 0.1);
 }
 
 .modal-body {
-    padding: var(--spacing-xl);
+    padding: var(--spacing-lg);
     overflow-y: auto;
-}
-
-.modal-body .explainability-display {
-    background: transparent;
-    padding: 0;
-    box-shadow: none;
-}
-
-.modal-body .explainability-display h2 {
-    display: none;
-}
-
-@media (max-width: 768px) {
-    .modal-overlay {
-        padding: var(--spacing-md);
-    }
-
-    .explainability-modal {
-        max-height: 95vh;
-    }
-
-    .modal-header {
-        padding: var(--spacing-lg);
-    }
-
-    .modal-body {
-        padding: var(--spacing-lg);
-    }
 }

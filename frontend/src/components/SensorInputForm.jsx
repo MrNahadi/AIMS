@@ -52,12 +52,7 @@ const PRESET_SCENARIOS = {
         {
             name: 'Cooling System Issue',
             description: 'Low cylinder pressures',
-            values: { ...BASE_NORMAL, Cylinder1_Pressure: 118, Cylinder2_Pressure: 118, Cylinder3_Pressure: 118, Cylinder4_Pressure: 118 }
-        },
-        {
-            name: 'Oil Degradation Early',
-            description: 'Elevated oil temp & reduced pressure',
-            values: { ...BASE_NORMAL, Oil_Temp: 90, Oil_Pressure: 2.6 }
+            values: { ...BASE_NORMAL, Cylinder1_Pressure: 110, Cylinder2_Pressure: 110, Cylinder3_Pressure: 110, Cylinder4_Pressure: 110 }
         },
         {
             name: 'Air Intake Restriction',
@@ -208,13 +203,15 @@ const SensorInputForm = ({ onPredictionReceived }) => {
                                 onChange={(e) => handleInputChange(field.name, e.target.value)}
                                 step="any"
                                 required
+                                inputMode="decimal"
+                                autoComplete="off"
                             />
                         </div>
                     ))}
                 </div>
 
                 {error && (
-                    <div className="error-message">
+                    <div className="error-message" role="alert" aria-live="polite">
                         {error}
                     </div>
                 )}
@@ -224,7 +221,7 @@ const SensorInputForm = ({ onPredictionReceived }) => {
                     className="analyze-btn"
                     disabled={loading}
                 >
-                    {loading ? 'Analyzing...' : 'Analyze'}
+                    {loading ? 'Analyzing…' : 'Analyze'}
                 </button>
             </form>
         </div>

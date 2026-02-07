@@ -2,7 +2,7 @@ import React from 'react';
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import './SystemHealthRadar.css';
 
-// Safe operating ranges for key sensors
+// Safe operating ranges for top 8 key sensors
 const SAFE_RANGES = {
     Shaft_RPM: { min: 850, max: 1100, label: 'RPM' },
     Engine_Load: { min: 40, max: 100, label: 'Load (%)' },
@@ -43,65 +43,22 @@ const SystemHealthRadar = ({ sensorValues }) => {
         return value < min || value > max;
     };
 
-    // Prepare data for radar chart
-    const radarData = [
-        {
-            parameter: SAFE_RANGES.Shaft_RPM.label,
-            current: normalizeValue(sensorValues.Shaft_RPM, SAFE_RANGES.Shaft_RPM.min, SAFE_RANGES.Shaft_RPM.max),
+    // Build radar data from SAFE_RANGES
+    const sensorLookup = {
+        ...sensorValues,
+        Avg_Exhaust_Temp: parseFloat(avgExhaustTemp.toFixed(1)),
+    };
+
+    const radarData = Object.entries(SAFE_RANGES).map(([key, range]) => {
+        const value = sensorLookup[key] ?? 0;
+        return {
+            parameter: range.label,
+            current: normalizeValue(value, range.min, range.max),
             safe: 100,
-            outOfRange: isOutOfRange(sensorValues.Shaft_RPM, SAFE_RANGES.Shaft_RPM.min, SAFE_RANGES.Shaft_RPM.max),
-            actualValue: sensorValues.Shaft_RPM
-        },
-        {
-            parameter: SAFE_RANGES.Engine_Load.label,
-            current: normalizeValue(sensorValues.Engine_Load, SAFE_RANGES.Engine_Load.min, SAFE_RANGES.Engine_Load.max),
-            safe: 100,
-            outOfRange: isOutOfRange(sensorValues.Engine_Load, SAFE_RANGES.Engine_Load.min, SAFE_RANGES.Engine_Load.max),
-            actualValue: sensorValues.Engine_Load
-        },
-        {
-            parameter: SAFE_RANGES.Oil_Temp.label,
-            current: normalizeValue(sensorValues.Oil_Temp, SAFE_RANGES.Oil_Temp.min, SAFE_RANGES.Oil_Temp.max),
-            safe: 100,
-            outOfRange: isOutOfRange(sensorValues.Oil_Temp, SAFE_RANGES.Oil_Temp.min, SAFE_RANGES.Oil_Temp.max),
-            actualValue: sensorValues.Oil_Temp
-        },
-        {
-            parameter: SAFE_RANGES.Oil_Pressure.label,
-            current: normalizeValue(sensorValues.Oil_Pressure, SAFE_RANGES.Oil_Pressure.min, SAFE_RANGES.Oil_Pressure.max),
-            safe: 100,
-            outOfRange: isOutOfRange(sensorValues.Oil_Pressure, SAFE_RANGES.Oil_Pressure.min, SAFE_RANGES.Oil_Pressure.max),
-            actualValue: sensorValues.Oil_Pressure
-        },
-        {
-            parameter: SAFE_RANGES.Vibration_X.label,
-            current: normalizeValue(sensorValues.Vibration_X, SAFE_RANGES.Vibration_X.min, SAFE_RANGES.Vibration_X.max),
-            safe: 100,
-            outOfRange: isOutOfRange(sensorValues.Vibration_X, SAFE_RANGES.Vibration_X.min, SAFE_RANGES.Vibration_X.max),
-            actualValue: sensorValues.Vibration_X
-        },
-        {
-            parameter: SAFE_RANGES.Vibration_Y.label,
-            current: normalizeValue(sensorValues.Vibration_Y, SAFE_RANGES.Vibration_Y.min, SAFE_RANGES.Vibration_Y.max),
-            safe: 100,
-            outOfRange: isOutOfRange(sensorValues.Vibration_Y, SAFE_RANGES.Vibration_Y.min, SAFE_RANGES.Vibration_Y.max),
-            actualValue: sensorValues.Vibration_Y
-        },
-        {
-            parameter: SAFE_RANGES.Vibration_Z.label,
-            current: normalizeValue(sensorValues.Vibration_Z, SAFE_RANGES.Vibration_Z.min, SAFE_RANGES.Vibration_Z.max),
-            safe: 100,
-            outOfRange: isOutOfRange(sensorValues.Vibration_Z, SAFE_RANGES.Vibration_Z.min, SAFE_RANGES.Vibration_Z.max),
-            actualValue: sensorValues.Vibration_Z
-        },
-        {
-            parameter: SAFE_RANGES.Avg_Exhaust_Temp.label,
-            current: normalizeValue(avgExhaustTemp, SAFE_RANGES.Avg_Exhaust_Temp.min, SAFE_RANGES.Avg_Exhaust_Temp.max),
-            safe: 100,
-            outOfRange: isOutOfRange(avgExhaustTemp, SAFE_RANGES.Avg_Exhaust_Temp.min, SAFE_RANGES.Avg_Exhaust_Temp.max),
-            actualValue: avgExhaustTemp.toFixed(1)
-        }
-    ];
+            outOfRange: isOutOfRange(value, range.min, range.max),
+            actualValue: typeof value === 'number' ? parseFloat(value.toFixed(2)) : value,
+        };
+    });
 
     const outOfRangeCount = radarData.filter(d => d.outOfRange).length;
 
@@ -117,25 +74,25 @@ const SystemHealthRadar = ({ sensorValues }) => {
 
             <ResponsiveContainer width="100%" height={300}>
                 <RadarChart data={radarData}>
-                    <PolarGrid />
-                    <PolarAngleAxis dataKey="parameter" tick={{ fontSize: 12 }} />
-                    <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 10 }} />
+                    <PolarGrid gridType="polygon" stroke="rgba(255,255,255,0.1)" />
+                    <PolarAngleAxis dataKey="parameter" tick={{ fontSize: 10, fill: '#94a3b8', fontFamily: 'Orbitron' }} />
+                    <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 9, fill: '#64748b' }} axisLine={false} />
                     <Radar
                         name="Safe Range"
                         dataKey="safe"
-                        stroke="#4caf50"
-                        fill="#4caf50"
-                        fillOpacity={0.2}
+                        stroke="#00f2aa"
+                        fill="#00f2aa"
+                        fillOpacity={0.1}
                     />
                     <Radar
                         name="Current Values"
                         dataKey="current"
-                        stroke="#2196f3"
-                        fill="#2196f3"
-                        fillOpacity={0.5}
-                        dot={{ fill: '#2196f3', r: 4 }}
+                        stroke="#C15F3C"
+                        fill="#C15F3C"
+                        fillOpacity={0.6}
+                        dot={{ fill: '#C15F3C', r: 3 }}
                     />
-                    <Legend />
+                    <Legend wrapperStyle={{ fontFamily: 'JetBrains Mono', fontSize: '10px' }} />
                     <Tooltip
                         content={({ payload }) => {
                             if (payload && payload.length > 0) {

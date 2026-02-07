@@ -1,226 +1,242 @@
-/* Task 3.1: Card container styling */
+/* === SENSOR INPUT FORM - CONTROL PANEL === */
 .sensor-input-form {
-    background: var(--color-card-background);
-    padding: var(--spacing-xl);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-light);
+    border-top: 2px solid var(--primary);
+    position: relative;
+    overflow: hidden;
+    padding: var(--spacing-lg);
     display: flex;
     flex-direction: column;
+    flex: 1;
+    gap: var(--spacing-lg);
+    box-shadow: var(--shadow-panel);
 }
 
-.sensor-input-form form {
-    display: flex;
-    flex-direction: column;
+/* Decorative corner */
+.sensor-input-form::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(45deg, transparent 50%, var(--primary) 50%);
+    opacity: 0.5;
 }
 
-/* Task 3.2: Form heading typography */
 .sensor-input-form h2 {
-    font-size: var(--font-title-size);
-    font-weight: var(--font-title-weight);
-    color: var(--color-text-primary);
-    margin-bottom: var(--spacing-lg);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--primary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: var(--spacing-sm);
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
+.sensor-input-form h2::after {
+    content: 'INPUT_MODULE_01';
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-tertiary);
+}
+
+/* Presets */
 .preset-section {
-    margin-bottom: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
 }
 
 .current-scenario {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
     display: flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    margin-bottom: var(--spacing-md);
-    padding: var(--spacing-xs) 0;
-}
-
-.scenario-label {
-    font-size: var(--font-body-secondary-size);
-    color: var(--color-text-secondary);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 2px solid var(--text-tertiary);
 }
 
 .scenario-name {
-    font-size: var(--font-body-secondary-size);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-primary-main);
+    color: var(--primary-bright);
+    font-weight: 600;
 }
 
 .preset-buttons {
-    display: flex;
-    gap: var(--spacing-sm);
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
 }
 
 .preset-btn {
-    background: var(--color-text-primary);
-    border: none;
-    border-radius: var(--radius-bar);
-    padding: 10px var(--spacing-lg);
-    font-size: var(--font-body-secondary-size);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-white);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 8px;
     cursor: pointer;
-    transition: all 0.2s;
-    min-height: 40px;
-    flex: 1;
-    min-width: 120px;
-    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-fast);
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
 }
 
 .preset-btn:hover {
-    background: var(--color-primary-main);
-    box-shadow: var(--shadow-md);
+    background: var(--bg-highlight);
+    color: var(--text-primary);
+    border-color: var(--border-medium);
 }
 
-.preset-btn:active {
-    transform: translateY(1px);
+.preset-btn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: transparent;
+    transition: background 0.2s;
 }
 
+.preset-btn.normal:hover::before {
+    background: var(--color-success);
+}
+
+.preset-btn.minor:hover::before {
+    background: var(--color-warning);
+}
+
+.preset-btn.critical:hover::before {
+    background: var(--color-danger);
+}
+
+/* Make form fill the space */
+.sensor-input-form form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Inputs Grid */
 .sensor-inputs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-md) var(--spacing-lg);
-    margin-bottom: var(--spacing-lg);
-    overflow-y: auto;
-    padding-right: var(--spacing-sm);
-    max-height: 600px;
+    gap: 1px;
+    background: var(--border-light);
+    /* Acts as border between cells */
+    border: 1px solid var(--border-light);
+    flex: 1;
+    align-content: stretch;
 }
 
 .input-group {
+    background: var(--bg-panel);
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    position: relative;
 }
 
-/* Task 3.4: Update field labels */
+.input-group:focus-within {
+    background: var(--bg-surface);
+}
+
 .input-group label {
-    font-size: var(--font-label-size);
-    font-weight: var(--font-label-weight);
-    color: var(--color-text-primary);
-    margin-bottom: var(--spacing-xs);
-    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-tertiary);
+    display: flex;
+    justify-content: space-between;
 }
 
 .input-group .unit {
-    font-size: var(--font-label-size);
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-regular);
-    margin-left: var(--spacing-xs);
+    opacity: 0.5;
 }
 
-/* Task 3.3: Redesign input fields */
 .input-group input {
-    background: var(--color-card-background);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    padding: 10px var(--spacing-sm);
-    color: var(--color-text-primary);
-    font-size: var(--font-body-secondary-size);
-    transition: border-color 0.2s, box-shadow 0.2s;
-    min-height: 40px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
     width: 100%;
-}
-
-.input-group input::placeholder {
-    color: var(--color-text-placeholder);
+    padding: 2px 0;
 }
 
 .input-group input:focus {
     outline: none;
-    border-color: var(--color-info);
-    box-shadow: 0 0 0 3px var(--color-info-light);
+    color: var(--primary-bright);
 }
 
-/* Task 3.7: Update error message styling within form */
-.error-message {
-    background: var(--color-danger-light);
-    border-left: 4px solid var(--color-danger);
-    border-radius: var(--radius-md);
-    padding: var(--spacing-md);
-    color: var(--color-danger);
-    margin-bottom: var(--spacing-md);
-    font-size: var(--font-body-secondary-size);
+/* Indicators on inputs */
+.input-group::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: transparent;
+    transition: background 0.2s;
 }
 
-/* Task 3.6: Redesign analyze button (primary action) */
+.input-group:focus-within::after {
+    background: var(--primary);
+}
+
+/* Analyze Button */
 .analyze-btn {
-    width: 100%;
-    min-height: 44px;
-    /* Touch target size */
-    padding: 12px var(--spacing-lg);
-    background: #1a202c;
-    color: var(--color-primary-contrast);
+    margin-top: var(--spacing-md);
+    background: linear-gradient(90deg, var(--primary-dim) 0%, var(--primary) 100%);
     border: none;
-    border-radius: var(--radius-bar);
+    color: var(--text-primary);
+    font-family: var(--font-display);
     font-size: 1rem;
-    font-weight: var(--font-weight-semibold);
-    /* 600 */
+    letter-spacing: 0.1em;
+    padding: var(--spacing-md);
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
-    transition: background-color 0.2s;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: filter var(--transition-fast);
 }
 
-.analyze-btn:hover:not(:disabled) {
-    background-color: var(--color-primary-main);
-    /* Slightly lighter */
+.analyze-btn:hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 15px rgba(193, 95, 60, 0.4);
 }
 
 .analyze-btn:disabled {
-    opacity: 0.6;
+    filter: grayscale(1);
     cursor: not-allowed;
+    opacity: 0.7;
 }
 
-/* Task 7.3: Touch target size verification
- * All interactive elements meet 44px minimum height requirement:
- * - .preset-btn: min-height: 44px ✓
- * - .analyze-btn: min-height: 44px ✓
- * - .input-group input: min-height: 44px ✓
- * Form inputs are fully usable on mobile viewports with adequate padding
- */
-
-/* Task 7.2: Tablet breakpoint styles (max-width: 1024px) */
-@media (max-width: 1024px) {
-    .sensor-input-form {
-        padding: var(--spacing-lg);
-    }
-
-    .sensor-inputs {
-        grid-template-columns: 1fr 1fr;
-        max-height: 400px;
-    }
+/* Error */
+.error-message {
+    background: rgba(255, 51, 51, 0.1);
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
 }
 
-/* Task 7.1: Mobile breakpoint styles (max-width: 768px) */
+/* Responsive */
 @media (max-width: 768px) {
-    .sensor-input-form {
-        padding: var(--spacing-md);
-    }
-
-    .sensor-input-form h2 {
-        font-size: 1.125rem;
-    }
-
-    .preset-buttons {
-        flex-direction: column;
-    }
-
-    .preset-btn {
-        font-size: 0.875rem;
-        min-width: 100%;
-    }
-
     .sensor-inputs {
         grid-template-columns: 1fr;
-    }
-
-    .input-group label {
-        font-size: 0.75rem;
-    }
-
-    .input-group input {
-        min-height: 44px;
-        padding: 12px var(--spacing-md);
-    }
-
-    .analyze-btn {
-        font-size: 0.9375rem;
     }
 }

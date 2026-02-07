@@ -1,129 +1,150 @@
+/* === SYSTEM HEALTH RADAR - SCOPE VIEW === */
 .system-health-radar {
-    background: var(--color-card-background);
-    padding: var(--spacing-xl);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-light);
+    position: relative;
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    /* Circular grid background for scope effect */
+    background-image:
+        radial-gradient(circle, transparent 19%, var(--border-subtle) 20%, transparent 21%),
+        radial-gradient(circle, transparent 39%, var(--border-subtle) 40%, transparent 41%),
+        radial-gradient(circle, transparent 59%, var(--border-subtle) 60%, transparent 61%),
+        linear-gradient(0deg, transparent 49%, var(--border-subtle) 50%, transparent 51%),
+        linear-gradient(90deg, transparent 49%, var(--border-subtle) 50%, transparent 51%);
+    background-size: 100% 100%;
 }
 
 .system-health-radar h2 {
-    font-size: var(--font-title-size);
-    font-weight: var(--font-title-weight);
-    color: var(--color-text-primary);
-    margin-bottom: var(--spacing-lg);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0 0 var(--spacing-lg) 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.no-data {
-    color: var(--color-text-secondary);
-    font-style: italic;
-    text-align: center;
-    padding: var(--spacing-xxl) var(--spacing-lg);
-}
-
-.warning-badge {
-    display: inline-block;
-    padding: var(--spacing-xs) 10px;
-    background: var(--color-warning-light);
-    color: var(--color-warning);
-    border: 1px solid var(--color-warning);
-    border-radius: var(--radius-sm);
-    font-size: 0.875rem;
-    font-weight: var(--font-weight-medium);
-    margin-bottom: var(--spacing-lg);
-}
-
-.custom-tooltip {
-    background: var(--color-card-background);
-    padding: var(--spacing-md);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-tooltip);
-    box-shadow: var(--shadow-card);
-}
-
-.tooltip-label {
-    margin: 0 0 var(--spacing-xs) 0;
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-}
-
-.tooltip-value {
-    margin: 0;
-    color: var(--color-text-secondary);
-}
-
-.out-of-range-badge {
-    display: inline-block;
-    margin-left: var(--spacing-sm);
+.system-health-radar h2::after {
+    content: 'RADAR_SCOPE_V3';
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-tertiary);
+    background: rgba(0, 0, 0, 0.3);
     padding: 2px 6px;
-    background-color: var(--color-danger);
-    color: var(--color-white);
-    border-radius: var(--radius-sm);
-    font-size: 0.75rem;
-    font-weight: var(--font-weight-semibold);
+    border-radius: 2px;
 }
 
+/* Chart Container */
+.recharts-wrapper {
+    margin: 0 auto;
+}
+
+/* Warnings */
+.warning-badge {
+    position: absolute;
+    top: var(--spacing-lg);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 51, 51, 0.2);
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    padding: 4px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: bold;
+    z-index: 10;
+    animation: flash-warning 2s infinite;
+}
+
+@keyframes flash-warning {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* Parameter Grid */
 .parameter-status {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: var(--spacing-sm);
-    margin-top: var(--spacing-lg);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: var(--spacing-md);
+    border-top: 1px solid var(--border-light);
+    padding-top: var(--spacing-md);
 }
 
 .status-item {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-body-secondary-size);
-}
-
-.status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: var(--radius-full);
-    flex-shrink: 0;
-}
-
-.status-item.in-range .status-dot {
-    background-color: var(--color-success);
-}
-
-.status-item.out-of-range .status-dot {
-    background-color: var(--color-danger);
+    text-align: center;
+    gap: 2px;
 }
 
 .status-label {
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-medium);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
 }
 
-/* Task 7.2: Tablet breakpoint styles (max-width: 1024px) */
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-bottom: 2px;
+    background: var(--text-tertiary);
+}
+
+.status-item.in-range .status-dot {
+    background: var(--color-success);
+    box-shadow: 0 0 5px var(--color-success);
+}
+
+.status-item.out-of-range .status-dot {
+    background: var(--color-danger);
+    box-shadow: 0 0 5px var(--color-danger);
+}
+
+.status-item.out-of-range .status-label {
+    color: var(--color-danger);
+}
+
+/* Tooltip */
+.custom-tooltip {
+    background: rgba(10, 15, 26, 0.95);
+    border: 1px solid var(--border-light);
+    padding: 8px;
+    font-family: var(--font-mono);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.tooltip-label {
+    color: var(--primary);
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+}
+
+.tooltip-value {
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 1024px) {
-    .system-health-radar {
-        padding: var(--spacing-lg);
-        /* Maintain card-based structure with adjusted spacing */
-    }
-
     .parameter-status {
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        /* Adjust grid for medium screens */
-    }
-}
-
-/* Task 7.1: Mobile breakpoint styles (max-width: 768px) */
-@media (max-width: 768px) {
-    .system-health-radar {
-        padding: var(--spacing-md);
-        /* Reduce padding for smaller screens */
-    }
-
-    .system-health-radar h2 {
-        font-size: 1.125rem;
-        /* Reduce from 20px to 18px */
-    }
-
-    .parameter-status {
-        grid-template-columns: 1fr;
-        /* Single column on mobile for better readability */
+        grid-template-columns: repeat(2, 1fr);
     }
 }

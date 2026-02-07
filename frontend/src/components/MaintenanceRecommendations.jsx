@@ -1,128 +1,189 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './MaintenanceRecommendations.css';
 
 const RECOMMENDATIONS = {
-    'Normal': {
-        icon: '✓',
-        title: 'System Operating Normally',
-        priority: 'low',
-        actions: [
-            'Continue routine maintenance schedule',
-            'Monitor sensor readings during operation',
-            'Document current operating parameters'
-        ]
-    },
-    'Lubrication Oil Degradation': {
-        icon: '🛢️',
-        title: 'Oil System Attention Required',
-        priority: 'medium',
-        actions: [
-            'Schedule oil analysis and quality testing',
-            'Check oil filter condition and replace if needed',
-            'Inspect oil cooler for proper operation',
-            'Verify oil pressure meets specifications'
-        ]
-    },
-    'Bearing Wear': {
-        icon: '⚠️',
-        title: 'Critical: Bearing Inspection Required',
-        priority: 'critical',
-        actions: [
-            'IMMEDIATE: Reduce engine load and schedule inspection',
-            'Check bearing clearances and wear patterns',
-            'Inspect lubrication system for proper oil delivery',
-            'Prepare for potential bearing replacement'
-        ]
-    },
-    'Turbocharger Fault': {
-        icon: '⚠️',
-        title: 'Critical: Turbocharger System Issue',
-        priority: 'critical',
-        actions: [
-            'IMMEDIATE: Inspect turbocharger for damage',
-            'Check exhaust system for restrictions',
-            'Verify air intake system integrity',
-            'Inspect turbine and compressor wheels for damage'
-        ]
-    },
-    'Vibration Anomaly': {
-        icon: '⚠️',
-        title: 'Critical: Excessive Vibration Detected',
-        priority: 'critical',
-        actions: [
-            'IMMEDIATE: Reduce speed and inspect engine mounts',
-            'Check for loose or damaged components',
-            'Verify shaft alignment and balance',
-            'Inspect coupling and propeller shaft'
-        ]
-    },
-    'Cooling System Fault': {
-        icon: '🌡️',
-        title: 'Cooling System Attention Required',
-        priority: 'medium',
-        actions: [
-            'Check coolant level and quality',
-            'Inspect heat exchangers for fouling',
-            'Verify cooling pump operation',
-            'Check thermostat operation'
-        ]
-    },
-    'Fuel Injection Fault': {
-        icon: '⛽',
-        title: 'Fuel System Attention Required',
-        priority: 'medium',
-        actions: [
-            'Inspect fuel injectors for proper spray pattern',
-            'Check fuel filter condition',
-            'Verify fuel pressure and flow rate',
-            'Test fuel quality for contamination'
-        ]
-    },
-    'Air Intake Restriction': {
-        icon: '💨',
-        title: 'Air Intake System Attention Required',
-        priority: 'medium',
-        actions: [
-            'Inspect and clean air filters',
-            'Check intake ducting for obstructions',
-            'Verify turbocharger compressor operation',
-            'Inspect intercooler for blockages'
-        ]
-    }
+    'Normal': [
+        'Continue standard monitoring protocols.',
+        'Log operation cycle in digital logbook.',
+        'Next scheduled maintenance: 200 operational hours.'
+    ],
+    'Fuel Injection Fault': [
+        'Inspect fuel injectors for clogging or leakage.',
+        'Verify fuel pump pressure output.',
+        'Check fuel filters for contamination.',
+        'Run fuel system diagnostic cycle.'
+    ],
+    'Cooling System Fault': [
+        'Check coolant levels and reservoir integrity.',
+        'Inspect thermostat operation.',
+        'Verify sea water pump operation.',
+        'Clean heat exchanger surfaces.'
+    ],
+    'Turbocharger Fault': [
+        'Inspect turbocharger turbine blades for damage.',
+        'Check air intake filter for restrictions.',
+        'Verify wastegate actuator movement.',
+        'Check exhaust system for backpressure.'
+    ],
+    'Bearing Wear': [
+        'Analyze lube oil sample for metal particles.',
+        'Check crankshaft deflection.',
+        'Inspect main bearings and connecting rod bearings.',
+        'Verify oil delivery pressure to bearings.'
+    ],
+    'Lubrication Oil Degradation': [
+        'Immediate oil sample analysis recommended.',
+        'Check oil filter pressure differential.',
+        'Verify oil cooler performance.',
+        'Schedule oil change if TBN is low.'
+    ],
+    'Air Intake Restriction': [
+        'Inspect air intake filters.',
+        'Check turbocharger compressor wheel.',
+        'Verify charge air cooler cleanliness.',
+        'Inspect intake manifold for obstructions.'
+    ],
+    'Vibration Anomaly': [
+        'Check engine mounting bolts torque.',
+        'Inspect coupling alignment.',
+        'Verify firing balance across cylinders.',
+        'Check damper condition.'
+    ]
 };
 
-const MaintenanceRecommendations = ({ predictionLabel }) => {
-    if (!predictionLabel) {
-        return (
-            <div className="maintenance-recommendations">
-                <div className="recommendations-header">
-                    <h3>Maintenance Recommendations</h3>
-                </div>
-                <div className="no-recommendations">
-                    <p>Run analysis to receive maintenance recommendations</p>
-                </div>
-            </div>
-        );
-    }
+const MaintenanceRecommendations = ({ predictionLabel, sensorData, shapValues, onRecommendationsReceived }) => {
+    const [dynamicRecommendations, setDynamicRecommendations] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [isGemini, setIsGemini] = useState(false);
+    const [geminiRequested, setGeminiRequested] = useState(false);
 
-    const recommendation = RECOMMENDATIONS[predictionLabel] || RECOMMENDATIONS['Normal'];
+    // Reset Gemini state when the prediction changes
+    useEffect(() => {
+        setDynamicRecommendations([]);
+        setIsGemini(false);
+        setGeminiRequested(false);
+    }, [predictionLabel]);
+
+    // Only call Gemini when the user explicitly requests it
+    useEffect(() => {
+        if (!geminiRequested || !predictionLabel || predictionLabel === 'Normal' || !sensorData) {
+            return;
+        }
+
+        const fetchRecommendations = async () => {
+            setLoading(true);
+            try {
+                const response = await fetch('http://localhost:8000/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fault_type: predictionLabel,
+                        sensor_data: sensorData,
+                        shap_values: shapValues
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch recommendations');
+                }
+
+                const data = await response.json();
+                const text = data.recommendations;
+
+                // Parse the response into a list
+                const items = text.split('\n')
+                    .map(line => line.replace(/^[\*\-•]\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
+                    .filter(line => line.length > 0);
+
+                if (items.length > 0) {
+                    setDynamicRecommendations(items);
+                    setIsGemini(true);
+                    // Pass the raw Gemini text up for report inclusion
+                    if (onRecommendationsReceived) {
+                        onRecommendationsReceived(text);
+                    }
+                }
+            } catch (err) {
+                console.warn("Gemini recommendation failed, using fallback:", err);
+                setIsGemini(false);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchRecommendations();
+    }, [geminiRequested, predictionLabel, sensorData, shapValues]);
+
+    if (!predictionLabel) return null;
+
+    // Use dynamic if successful, otherwise fallback to hardcoded
+    const recommendations = isGemini ? dynamicRecommendations : (RECOMMENDATIONS[predictionLabel] || []);
+    const isCritical = predictionLabel !== 'Normal';
+
+    // Determine priority class
+    const getPriorityClass = () => {
+        if (predictionLabel === 'Normal') return 'priority-low';
+        if (predictionLabel.includes('Critical') || predictionLabel.includes('Bearing')) return 'priority-critical';
+        return 'priority-medium';
+    };
 
     return (
-        <div className={`maintenance-recommendations priority-${recommendation.priority}`}>
+        <div className={`maintenance-recommendations ${getPriorityClass()}`}>
             <div className="recommendations-header">
-                <span className="recommendation-icon">{recommendation.icon}</span>
-                <h3>{recommendation.title}</h3>
+                <div className="recommendation-icon" aria-hidden="true">
+                    {isCritical ? '🛠️' : '✅'}
+                </div>
+                <div>
+                    <h3>Start Maintenance Protocols</h3>
+                    {isGemini && <span className="source-badge">Start Gemini Protocol</span>}
+                </div>
             </div>
+
             <div className="recommendations-content">
-                <h4>Recommended Actions:</h4>
-                <ul className="action-list">
-                    {recommendation.actions.map((action, index) => (
-                        <li key={index} className="action-item">
-                            <span className="action-bullet">•</span>
-                            <span className="action-text">{action}</span>
-                        </li>
-                    ))}
-                </ul>
+                <h4>
+                    {loading ? 'Analyzing with Gemini...' : 'Recommended Actions:'}
+                </h4>
+
+                {loading && !isGemini ? (
+                    <div className="loading-indicator">
+                        <div className="spinner"></div>
+                        <span className="loading-text">Generating specific advice...</span>
+                    </div>
+                ) : (
+                    recommendations.length > 0 ? (
+                        <ul className="action-list">
+                            {recommendations.map((action, index) => {
+                                // Convert **bold** markdown to <strong> tags
+                                const parts = action.split(/\*\*(.+?)\*\*/g);
+                                return (
+                                    <li key={index} className="action-item">
+                                        <span className="action-bullet" aria-hidden="true">&gt;&gt;</span>
+                                        <span className="action-text">
+                                            {parts.map((part, i) =>
+                                                i % 2 === 1 ? <strong key={i}>{part}</strong> : part
+                                            )}
+                                        </span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    ) : (
+                        <div className="no-recommendations">
+                            No specific protocols defined for this state.
+                        </div>
+                    )
+                )}
+
+                {isCritical && !isGemini && !loading && (
+                    <button
+                        className="gemini-enhance-btn"
+                        onClick={() => setGeminiRequested(true)}
+                        aria-label="Get AI-enhanced recommendations from Gemini"
+                    >
+                        <span className="gemini-icon" aria-hidden="true">✦</span>
+                        Enhance with Gemini AI
+                    </button>
+                )}
             </div>
         </div>
     );

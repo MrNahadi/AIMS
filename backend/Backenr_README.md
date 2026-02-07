@@ -121,9 +121,53 @@ Health check endpoint.
 ```json
 {
   "message": "AIMS API is running",
-  "version": "1.0"
+  "version": "1.0",
+  "status": "healthy"
 }
 ```
+
+### POST /recommend
+
+Generates AI-powered maintenance recommendations using Google Gemini.
+
+**Request Body**:
+```json
+{
+  "fault_type": "Bearing Wear",
+  "sensor_data": { ... 18 sensor fields ... },
+  "shap_values": { ... feature importance values (optional) ... }
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "recommendations": "- Analyze lube oil sample for metal particles...\n- Check crankshaft deflection..."
+}
+```
+
+**Error** (500): Returned when the Gemini API key is missing or generation fails.
+
+### POST /report
+
+Generates a PDF diagnostic report containing fault prediction, sensor data tables, SHAP charts, probability charts, and maintenance recommendations.
+
+**Request Body**:
+```json
+{
+  "fault_type": "Turbocharger Fault",
+  "sensor_data": { ... 18 sensor fields ... },
+  "shap_values": { ... feature importance values (optional) ... },
+  "probabilities": { "Normal": 0.05, "Turbocharger Fault": 0.82, ... },
+  "recommendations": "- Inspect turbocharger turbine blades..."
+}
+```
+
+**Response** (200 OK): `application/pdf` file download.
+
+**Requirements**: `pdflatex` must be installed on the system (`sudo apt install texlive-latex-base texlive-latex-extra`).
+
+Generated reports are stored in `backend/generated_reports/`.
 
 ### GET /docs
 
@@ -183,6 +227,16 @@ FAULT_LABELS = {
 }
 ```
 
+## Environment Configuration
+
+Create a `.env` file in the `backend/` directory:
+
+```bash
+GEMINI_API_KEY=your_google_gemini_api_key_here
+```
+
+This is required for the `/recommend` endpoint (Gemini AI recommendations). The `/predict` endpoint works without it.
+
 ## Installation
 
 1. Install dependencies:
@@ -239,25 +293,35 @@ pytest backend/tests/ --cov=backend --cov-report=html
 
 ```
 backend/
-├── main.py                     # FastAPI application entry point
+├── main.py                     # FastAPI application entry point (3 endpoints)
 ├── models/
 │   ├── __init__.py
-│   ├── request.py              # Pydantic request models
-│   └── response.py             # Pydantic response models
+│   ├── request.py              # Pydantic request models (SensorInput, RecommendationRequest, ReportRequest)
+│   └── response.py             # Pydantic response models (PredictionResponse)
 ├── services/
 │   ├── __init__.py
-│   └── predictor.py            # Prediction and SHAP logic
+│   ├── predictor.py            # Prediction and SHAP logic (with LRU cache)
+│   ├── gemini_service.py       # Google Gemini AI integration
+│   ├── report_service.py       # LaTeX PDF report generation
+│   └── chart_generator.py      # Matplotlib chart generation for reports
 ├── artifacts/
-│   ├── lgbm_model.pkl          # Trained model
-│   ├── preprocessor.pkl        # Fitted scaler
-│   └── shap_explainer.pkl      # SHAP explainer
+│   ├── lgbm_model.pkl          # Trained LightGBM model
+│   ├── preprocessor.pkl        # Fitted StandardScaler
+│   ├── shap_explainer.pkl      # SHAP TreeExplainer
+│   ├── feature_importance.csv  # Feature importance data
+│   └── *.npy                   # Train/test split arrays
+├── templates/
+│   └── report_template.tex     # Jinja2-flavored LaTeX template
+├── generated_reports/          # Output directory for PDF reports
 ├── tests/
 │   ├── __init__.py
+│   ├── test_endpoints.py       # API endpoint integration tests
 │   ├── test_models.py          # Pydantic model tests
 │   ├── test_predictor.py       # Prediction logic tests
-│   └── test_endpoints.py       # API endpoint tests
+│   └── test_properties.py      # Hypothesis property-based tests
+├── run_notebooks.py            # Automated notebook pipeline runner
 ├── requirements.txt
-└── README.md
+└── Backenr_README.md
 ```
 
 ## Dependencies
@@ -273,6 +337,38 @@ Key dependencies (see `requirements.txt` for full list):
 - **pandas**: Data manipulation
 - **numpy**: Numerical operations
 - **joblib**: Model serialization
+- **google-genai**: Google Gemini AI client
+- **python-dotenv**: Environment variable loading
+- **jinja2**: LaTeX template rendering
+- **matplotlib**: Chart generation for PDF reports
+- **hypothesis**: Property-based testing
+- **httpx**: Async HTTP client (for testing)
+
+## Services
+
+### Predictor Service (`predictor.py`)
+
+Handles fault prediction and SHAP explanation computation. Includes an LRU cache (128 entries) that avoids redundant SHAP computations for similar/identical sensor readings — inputs are rounded to 2 decimal places for cache key generation.
+
+### Gemini Service (`gemini_service.py`)
+
+Integrates with Google Gemini (model: `gemini-2.5-flash-lite`) to generate context-aware maintenance recommendations based on the predicted fault type, sensor readings, and SHAP feature importance values.
+
+### Report Service (`report_service.py`)
+
+Generates styled PDF diagnostic reports by:
+1. Preparing and sanitizing data (LaTeX-safe escaping)
+2. Converting Gemini markdown output to LaTeX formatting
+3. Generating Matplotlib charts (SHAP waterfall, probability bar chart, sensor heatmap)
+4. Rendering a Jinja2-based LaTeX template
+5. Compiling to PDF via `pdflatex` (two passes for references)
+
+### Chart Generator (`chart_generator.py`)
+
+Produces publication-quality Matplotlib charts for PDF reports:
+- **SHAP Waterfall**: Diverging horizontal bar chart (red = toward fault, blue = away)
+- **Probability Bar Chart**: Horizontal bars for all 8 fault class probabilities
+- **Sensor Heatmap**: Color-coded sensor reading visualization
 
 ## CORS Configuration
 

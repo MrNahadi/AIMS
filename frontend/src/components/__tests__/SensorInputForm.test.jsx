@@ -44,45 +44,46 @@ describe('SensorInputForm', () => {
     test('preset buttons exist (Normal, Minor, Critical)', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        expect(screen.getByText(/Load Scenario: Normal Operation/i)).toBeInTheDocument();
-        expect(screen.getByText(/Load Scenario: Minor Fault/i)).toBeInTheDocument();
-        expect(screen.getByText(/Load Scenario: Critical Fault/i)).toBeInTheDocument();
+        expect(screen.getByText(/Normal Operation/i)).toBeInTheDocument();
+        expect(screen.getByText(/Minor Fault/i)).toBeInTheDocument();
+        expect(screen.getByText(/Critical Fault/i)).toBeInTheDocument();
     });
 
     test('loadScenario updates input values for Normal scenario', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const normalButton = screen.getByText(/Load Scenario: Normal Operation/i);
+        const normalButton = screen.getByText(/Normal Operation/i);
         fireEvent.click(normalButton);
 
         // Verify some key values from NORMAL_SCENARIO
         expect(screen.getByLabelText(/Shaft RPM/i)).toHaveValue(950);
         expect(screen.getByLabelText(/Engine Load/i)).toHaveValue(70);
-        expect(screen.getByLabelText(/Oil Temperature/i)).toHaveValue(75);
+        expect(screen.getByLabelText(/Oil Temperature/i)).toHaveValue(80);
         expect(screen.getByLabelText(/Vibration X/i)).toHaveValue(0.05);
     });
 
     test('loadScenario updates input values for Minor Fault scenario', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const minorButton = screen.getByText(/Load Scenario: Minor Fault/i);
+        const minorButton = screen.getByText(/Minor Fault/i);
         fireEvent.click(minorButton);
 
-        // Verify Oil_Temp is elevated to 110 (minor fault indicator)
-        expect(screen.getByLabelText(/Oil Temperature/i)).toHaveValue(110);
-        expect(screen.getByLabelText(/Shaft RPM/i)).toHaveValue(950);
+        // Clicking once loads Index 1 ("Cooling System Issue")
+        // Oil_Temp is 80 (Base), Cylinder1_Pressure is 110 (Updated from 118)
+        expect(screen.getByLabelText(/Cylinder 1 Pressure/i)).toHaveValue(110);
+        expect(screen.getByLabelText(/Oil Temperature/i)).toHaveValue(80);
     });
 
     test('loadScenario updates input values for Critical Fault scenario', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const criticalButton = screen.getByText(/Load Scenario: Critical Fault/i);
+        const criticalButton = screen.getByText(/Critical Fault/i);
         fireEvent.click(criticalButton);
 
-        // Verify critical fault indicators
-        expect(screen.getByLabelText(/Vibration X/i)).toHaveValue(0.45);
-        expect(screen.getByLabelText(/Vibration Y/i)).toHaveValue(0.35);
-        expect(screen.getByLabelText(/Cylinder 1 Exhaust Temp/i)).toHaveValue(550);
+        // Clicking once loads Index 1 ("Vibration Anomaly")
+        // Vibration_Z is 0.45, Vibration_X is 0.05 (Base)
+        expect(screen.getByLabelText(/Vibration Z/i)).toHaveValue(0.45);
+        expect(screen.getByLabelText(/Vibration X/i)).toHaveValue(0.05);
     });
 
     test('handleSubmit calls API with correct payload', async () => {
@@ -106,7 +107,7 @@ describe('SensorInputForm', () => {
                 expect.objectContaining({
                     Shaft_RPM: 950,
                     Engine_Load: 70,
-                    Oil_Temp: 75,
+                    Oil_Temp: 80,
                     Vibration_X: 0.05
                 })
             );

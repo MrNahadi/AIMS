@@ -50,3 +50,24 @@ class SensorInput(BaseModel):
                 "Cylinder4_Exhaust_Temp": 349.0
             }
         }
+
+
+class RecommendationRequest(BaseModel):
+    """
+    Request model for generating maintenance recommendations.
+    """
+    fault_type: str = Field(..., description="Predicted fault type")
+    sensor_data: SensorInput = Field(..., description="Sensor readings used for prediction")
+    shap_values: dict | None = Field(None, description="Feature importance values (SHAP)")
+
+
+class ReportRequest(BaseModel):
+    """
+    Request model for generating a PDF diagnostic report.
+    Extends recommendation data with probability scores for confidence display.
+    """
+    fault_type: str = Field(..., description="Predicted fault type")
+    sensor_data: SensorInput = Field(..., description="Sensor readings used for prediction")
+    shap_values: dict | None = Field(None, description="Feature importance values (SHAP)")
+    probabilities: dict[str, float] | None = Field(None, description="Class probability scores")
+    recommendations: str | None = Field(None, description="Gemini-generated maintenance recommendations")

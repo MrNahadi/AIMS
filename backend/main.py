@@ -1,13 +1,22 @@
+import asyncio
+import logging
 import os
+import time
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 import joblib
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
-from backend.models.request import SensorInput
+from backend.models.request import SensorInput, RecommendationRequest, ReportRequest
 from backend.models.response import PredictionResponse
 from backend.services.predictor import predict_fault
+from backend.services.gemini_service import gemini_service
+from backend.services.report_service import report_service
+
+logger = logging.getLogger("aims")
 
 
 @asynccontextmanager
@@ -59,6 +68,17 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def add_timing_header(request: Request, call_next):
+    """Add X-Process-Time header for performance diagnostics."""
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed = time.perf_counter() - start
+    response.headers["X-Process-Time"] = f"{elapsed:.4f}"
+    logger.info(f"{request.method} {request.url.path} completed in {elapsed:.3f}s")
+    return response
+
+
 @app.get("/")
 async def root():
     """Health check endpoint."""
@@ -94,12 +114,13 @@ async def predict(sensor_input: SensorInput):
                 detail="Model artifacts not loaded. Please ensure notebooks have been run to generate model files."
             )
         
-        # Call predict_fault function with input and app.state artifacts
-        prediction_response = predict_fault(
+        # Run CPU-heavy prediction in a thread pool to avoid blocking the event loop
+        prediction_response = await asyncio.to_thread(
+            predict_fault,
             sensor_input=sensor_input,
             model=app.state.model,
             preprocessor=app.state.preprocessor,
-            shap_explainer=app.state.shap_explainer
+            shap_explainer=app.state.shap_explainer,
         )
         
         return prediction_response
@@ -112,4 +133,88 @@ async def predict(sensor_input: SensorInput):
         raise HTTPException(
             status_code=500,
             detail=f"Prediction failed: {str(e)}"
+        )
+
+
+@app.post("/recommend")
+async def recommend(request: RecommendationRequest):
+    """
+    Generate maintenance recommendations using Gemini.
+    
+    Args:
+        request: RecommendationRequest containing label and sensor data.
+        
+    Returns:
+        JSON response with generated recommendations text.
+        
+    Raises:
+        HTTPException: 500 if generation fails.
+    """
+    try:
+        recommendations = gemini_service.generate_maintenance_recommendations(
+            fault_type=request.fault_type,
+            sensor_data=request.sensor_data.model_dump(),
+            shap_values=request.shap_values
+        )
+        return {"recommendations": recommendations}
+    except Exception as e:
+        # Log error internally if needed
+        print(f"Gemini generation error: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Recommendation generation failed: {str(e)}"
+        )
+
+
+@app.post("/report")
+async def generate_report(request: ReportRequest):
+    """
+    Generate a PDF diagnostic report.
+    
+    Accepts prediction data, sensor readings, SHAP values, and probabilities,
+    then renders a LaTeX template and compiles it to PDF.
+    
+    Returns:
+        FileResponse with the generated PDF.
+    """
+    try:
+        # Compute confidence from probabilities if available
+        confidence = "N/A"
+        if request.probabilities and request.fault_type in request.probabilities:
+            confidence = f"{request.probabilities[request.fault_type] * 100:.1f}"
+
+        # Auto-generate Gemini recommendations if not provided
+        recommendations_text = request.recommendations
+        if not recommendations_text:
+            try:
+                recommendations_text = gemini_service.generate_maintenance_recommendations(
+                    fault_type=request.fault_type,
+                    sensor_data=request.sensor_data.model_dump(),
+                    shap_values=request.shap_values,
+                )
+            except Exception as e:
+                print(f"Gemini auto-generation failed (non-fatal): {e}")
+                recommendations_text = None
+
+        data = {
+            "prediction_label": request.fault_type,
+            "confidence": confidence,
+            "sensor_data": request.sensor_data.model_dump(),
+            "shap_values": request.shap_values,
+            "probabilities": request.probabilities,
+            "recommendations": recommendations_text,
+        }
+
+        pdf_path = report_service.generate_report(data)
+
+        return FileResponse(
+            path=pdf_path,
+            filename=f"AIMS_Report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+            media_type="application/pdf",
+        )
+    except Exception as e:
+        print(f"Report generation error: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Report generation failed: {str(e)}"
         )

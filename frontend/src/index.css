@@ -1,109 +1,306 @@
-/* Design System CSS Variables - Based on chart-design.json */
+/* AIMS - Industrial Marine Command Center Design System */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&family=Rajdhani:wght@300;400;500;600;700&family=Outfit:wght@100..900&display=swap');
+
 :root {
-  /* Base Colors */
-  --color-white: #FFFFFF;
-  --color-black: #1A202C;
-  --color-off-white: #F9FAFB;
+  /* === PALETTE: MAHORAGA INDUSTRIAL === */
+  /* Base Backgrounds - Deep and rich to reduce eye strain and increase immersion */
+  --bg-void: #030508;
+  --bg-deep: #0a0f1a;
+  --bg-panel: #0f1623;
+  --bg-surface: #131c2d;
+  --bg-elevated: #1a253a;
+  --bg-highlight: #23304a;
 
-  /* Page & Card Colors (from chart-design.json) */
-  --color-page-background: #F0F2F5;
-  --color-card-background: #FFFFFF;
+  /* Primary Brand - The "Wheel" Orange */
+  --primary-hue: 16;
+  --primary-sat: 85%;
+  --primary-lit: 60%;
+  --primary: hsl(var(--primary-hue), var(--primary-sat), var(--primary-lit));
+  /* #C15F3C -> Brighter */
+  --primary-dim: hsl(var(--primary-hue), 60%, 40%);
+  --primary-bright: hsl(var(--primary-hue), 90%, 70%);
+  --primary-glow: hsla(var(--primary-hue), 90%, 60%, 0.6);
 
-  /* Neutral Colors (from chart-design.json) */
-  --color-text-primary: #1A1A1A;
-  --color-text-secondary: #595959;
-  --color-text-tertiary: #A9A9A9;
-  --color-text-placeholder: #A0AEC0;
-  --color-border-light: #E2E8F0;
-  --color-border-default: #CBD5E0;
-  --color-background: #F7FAFC;
-  --color-divider: #EBEBEB;
+  /* Semantic Colors - Muted but readable against dark bg */
+  --color-success: #00f2aa;
+  --color-success-dim: #005f42;
+  --color-warning: #ffb700;
+  --color-warning-dim: #664900;
+  --color-danger: #ff3333;
+  --color-danger-dim: #660000;
+  --color-info: #00d9ff;
+  --color-info-dim: #004d5a;
 
-  /* Primary Colors */
-  --color-primary-main: #2D3748;
-  --color-primary-contrast: #FFFFFF;
+  /* Text Colors */
+  --text-primary: #f8fafc;
+  /* Slate 50 - Brighter White */
+  --text-secondary: #cbd5e1;
+  /* Slate 300 - High Contrast Grey */
+  --text-tertiary: #94a3b8;
+  /* Slate 400 */
+  --text-muted: #64748b;
+  /* Slate 500 */
+  --text-inverse: #020617;
 
-  /* Data Colors (from chart-design.json) */
-  --color-data-positive: #FF5A78;
-  --color-data-negative: #5AA9FF;
+  /* Borders & Dividers */
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-medium: rgba(255, 255, 255, 0.15);
+  --border-primary: rgba(193, 95, 60, 0.4);
 
-  /* Accent Colors */
-  --color-accent: #F4F4F4;
-  --color-success: #34D399;
-  --color-success-light: #F0FDF4;
-  --color-warning: #FBBF24;
-  --color-warning-light: #FFFBEB;
-  --color-danger: #F87171;
-  --color-danger-light: #FEF2F2;
-  --color-info: #818CF8;
-  --color-info-light: #EEF2FF;
+  /* Indicators */
+  --indicator-size: 8px;
 
-  /* Tag Colors (from chart-design.json) */
-  --color-tag-background: #1A1A1A;
-  --color-tag-text: #FFFFFF;
+  /* === TYPOGRAPHY === */
+  /* Cyber-Industrial mix */
+  --font-display: 'Orbitron', sans-serif;
+  /* Headers, Data Displays */
+  --font-mono: 'JetBrains Mono', monospace;
+  /* Data, Code, Numbers */
+  --font-body: 'Outfit', sans-serif;
+  /* General UI Text - Highly Legible */
 
-  /* Shadows (from chart-design.json) */
-  --shadow-sm: 0px 4px 6px -1px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0px 4px 20px rgba(0, 0, 0, 0.05);
-  --shadow-card: 0px 4px 20px rgba(0, 0, 0, 0.05);
-
-  /* Spacing (4px/8px grid from chart-design.json) */
+  /* === SPACING & LAYOUT === */
+  --nav-height: 70px;
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
-  --spacing-xxl: 48px;
+  --spacing-2xl: 48px;
 
-  /* Border Radius (from chart-design.json) */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-card: 16px;
-  --radius-bar: 999px;
-  --radius-tooltip: 8px;
-  --radius-full: 9999px;
+  /* === EFFECTS === */
+  --glass-panel: rgba(19, 28, 45, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 12px;
 
-  /* Typography (from chart-design.json) */
-  --font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Roboto', 'Segoe UI', sans-serif;
-  --font-size-base: 16px;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --shadow-panel: 0 4px 20px rgba(0, 0, 0, 0.5);
+  --shadow-glow-primary: 0 0 15px rgba(193, 95, 60, 0.3);
 
-  /* Typography Styles (from chart-design.json) */
-  --font-display-size: 3.5rem;
-  --font-display-weight: 700;
-  --font-title-size: 1.1rem;
-  --font-title-weight: 600;
-  --font-body-primary-size: 0.9rem;
-  --font-body-primary-weight: 600;
-  --font-body-secondary-size: 0.9rem;
-  --font-body-secondary-weight: 400;
-  --font-label-size: 0.75rem;
-  --font-label-weight: 500;
-  --font-unit-size: 1.5rem;
-  --font-unit-weight: 500;
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* === Z-INDEX === */
+  --z-background: -1;
+  --z-content: 1;
+  --z-header: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-tooltip: 400;
+  --z-cursor: 999;
 }
 
-* {
+/* === RESET & BASE === */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 body {
-  font-family: var(--font-family);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-regular);
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(circle at 50% 0%, #1a253a 0%, transparent 40%),
+    linear-gradient(0deg, rgba(3, 5, 8, 1) 0%, rgba(10, 15, 26, 0.8) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 100px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 100px);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--color-page-background);
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+/* === ACCESSIBILITY & LAYOUT === */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe Areas */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-highlight);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* === UTILITIES === */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.text-primary {
+  color: var(--primary);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+.text-warning {
+  color: var(--color-warning);
+}
+
+.text-danger {
+  color: var(--color-danger);
+}
+
+.text-info {
+  color: var(--color-info);
+}
+
+/* Glow Effects */
+.glow-text {
+  text-shadow: 0 0 10px var(--primary-glow);
+}
+
+.glow-box {
+  box-shadow: 0 0 15px rgba(193, 95, 60, 0.2);
+}
+
+/* Panel Utilities */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-left: 2px solid var(--border-primary);
+  /* Industrial accent */
+  position: relative;
+  overflow: hidden;
+}
+
+/* decorative corner markers */
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid var(--primary);
+  border-right: 2px solid var(--primary);
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.panel:hover::before {
+  opacity: 1;
+}
+
+/* === ANIMATIONS === */
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-opacity {
+
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rotate-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

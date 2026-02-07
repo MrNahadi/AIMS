@@ -288,3 +288,67 @@ class TestPredictEndpoint:
         data = response.json()
         assert "detail" in data
         assert "Model artifacts not loaded" in data["detail"]
+
+
+class TestReportEndpoint:
+    """Test suite for the /report PDF generation endpoint."""
+
+    @pytest.fixture
+    def client(self):
+        with TestClient(app) as c:
+            yield c
+
+    @pytest.fixture
+    def report_payload(self):
+        return {
+            "fault_type": "Fuel Injection Fault",
+            "sensor_data": {
+                "Shaft_RPM": 1800.0,
+                "Engine_Load": 65.0,
+                "Fuel_Flow": 15.2,
+                "Air_Pressure": 1.5,
+                "Ambient_Temp": 25.0,
+                "Oil_Temp": 90.0,
+                "Oil_Pressure": 4.5,
+                "Vibration_X": 2.1,
+                "Vibration_Y": 1.8,
+                "Vibration_Z": 2.3,
+                "Cylinder1_Pressure": 120.0,
+                "Cylinder1_Exhaust_Temp": 350.0,
+                "Cylinder2_Pressure": 118.0,
+                "Cylinder2_Exhaust_Temp": 348.0,
+                "Cylinder3_Pressure": 122.0,
+                "Cylinder3_Exhaust_Temp": 352.0,
+                "Cylinder4_Pressure": 119.0,
+                "Cylinder4_Exhaust_Temp": 349.0,
+            },
+            "shap_values": {"Oil_Temp": 0.15, "Shaft_RPM": 0.12},
+            "probabilities": {"Fuel Injection Fault": 0.873, "Normal Operation": 0.10},
+        }
+
+    def test_report_endpoint_returns_pdf(self, client, report_payload):
+        """Test POST /report returns a valid PDF file."""
+        response = client.post("/report", json=report_payload)
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "application/pdf"
+        # PDF magic bytes
+        assert response.content[:5] == b"%PDF-"
+
+    def test_report_endpoint_without_shap(self, client, report_payload):
+        """Test POST /report works when shap_values is null."""
+        report_payload["shap_values"] = None
+        response = client.post("/report", json=report_payload)
+        assert response.status_code == 200
+        assert response.content[:5] == b"%PDF-"
+
+    def test_report_endpoint_without_probabilities(self, client, report_payload):
+        """Test POST /report works when probabilities is null."""
+        report_payload["probabilities"] = None
+        response = client.post("/report", json=report_payload)
+        assert response.status_code == 200
+        assert response.content[:5] == b"%PDF-"
+
+    def test_report_endpoint_invalid_payload(self, client):
+        """Test POST /report with invalid payload returns 422."""
+        response = client.post("/report", json={"bad_field": "value"})
+        assert response.status_code == 422

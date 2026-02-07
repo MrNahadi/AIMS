@@ -1,0 +1,118 @@
+# AIMS Frontend
+
+React-based diagnostic dashboard for the AI Marine Engineering System.
+
+## Overview
+
+The frontend provides an interactive interface for marine engineers to input sensor readings, view fault predictions with confidence scores, explore SHAP-based explainability, and receive AI-powered maintenance recommendations. The UI follows a command-center aesthetic with a dark-navy and orange color scheme.
+
+## Components
+
+### Core Components
+
+| Component                    | File                              | Description                                                    |
+| ---------------------------- | --------------------------------- | -------------------------------------------------------------- |
+| **App**                      | `App.jsx`                         | Root layout — header, two-column dashboard, modals             |
+| **SensorInputForm**          | `SensorInputForm.jsx`             | 18-field sensor input with preset scenarios (Normal/Minor/Critical) |
+| **PredictionDisplay**        | `PredictionDisplay.jsx`           | Fault classification result with confidence bars and status indicators |
+| **SystemHealthRadar**        | `SystemHealthRadar.jsx`           | Spider/radar chart visualizing sensor values against safe ranges |
+| **ExplainabilityDisplay**    | `ExplainabilityDisplay.jsx`       | SHAP feature importance bar chart (positive = pushes toward fault) |
+| **ExplainabilityModal**      | `ExplainabilityModal.jsx`         | Full-screen modal wrapper for the SHAP chart                   |
+| **MaintenanceRecommendations** | `MaintenanceRecommendations.jsx` | Static fallback + Gemini AI-powered maintenance advice panel   |
+| **GlossarySidePanel**        | `GlossarySidePanel.jsx`          | Slide-out "Data Bank" reference panel with fault/SHAP glossary |
+
+### Component Hierarchy
+
+```
+App
+├── SensorInputForm          (left column)
+├── Dashboard Row            (right column)
+│   ├── SystemHealthRadar
+│   └── PredictionDisplay
+├── MaintenanceRecommendations (right column, below)
+├── GlossarySidePanel        (overlay)
+└── ExplainabilityModal      (overlay)
+```
+
+## Preset Scenarios
+
+The `SensorInputForm` includes cycling preset scenarios organized by severity:
+
+- **Normal**: Idle, Cruise, High Load
+- **Minor**: Fuel Injection Issue, Cooling System Issue, Air Intake Restriction
+- **Critical**: Bearing Wear, Vibration Anomaly, Oil Degradation, Multiple Faults
+
+## API Integration
+
+The frontend communicates with three backend endpoints:
+
+| Action             | Endpoint         | Triggered By                        |
+| ------------------ | ---------------- | ----------------------------------- |
+| Fault prediction   | `POST /predict`  | "Analyze" button in SensorInputForm |
+| AI recommendations | `POST /recommend`| "Deep Scan" button in MaintenanceRecommendations |
+| PDF report         | `POST /report`   | "Download Report" button in PredictionDisplay |
+
+The backend is expected at `http://localhost:8000`.
+
+## Design System
+
+Design specification files are located in `Design Principle/`:
+- `design.json` — Color palette, typography, spacing, and component styles
+- `chart-design.json` — Chart-specific styling (Recharts configuration)
+
+Key design tokens:
+- **Primary**: `#003366` (Navy)
+- **Accent**: `#CC6600` (Orange)
+- **Background**: `#0a1628` (Dark Navy)
+- **Font**: System font stack (no external dependencies)
+
+## Setup
+
+1. Install dependencies:
+```bash
+cd frontend
+npm install
+```
+
+2. Start the development server:
+```bash
+npm start
+```
+
+The application will open at `http://localhost:3000`.
+
+> **Note**: The backend must be running on port 8000 for predictions and recommendations to work.
+
+## Testing
+
+```bash
+npm test
+```
+
+Test suites (using React Testing Library + Jest):
+
+| Test File                               | Coverage                            |
+| --------------------------------------- | ----------------------------------- |
+| `SensorInputForm.test.jsx`             | Form rendering, input handling      |
+| `PredictionDisplay.test.jsx`           | Result display, status indicators   |
+| `ExplainabilityDisplay.test.jsx`       | SHAP chart rendering                |
+| `SystemHealthRadar.test.jsx`           | Radar chart rendering               |
+
+## Dependencies
+
+| Package                    | Purpose                        |
+| -------------------------- | ------------------------------ |
+| `react` / `react-dom`     | UI framework                   |
+| `axios`                    | HTTP client for API calls      |
+| `recharts`                 | Chart components (radar, bars) |
+| `react-scripts`            | Build toolchain (CRA)          |
+| `@testing-library/react`   | Component testing utilities    |
+| `@testing-library/jest-dom`| DOM assertion matchers         |
+
+## Build
+
+```bash
+npm run build
+```
+
+Produces an optimized production build in `build/`.

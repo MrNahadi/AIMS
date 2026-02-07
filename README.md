@@ -41,19 +41,27 @@ flowchart TB
     subgraph BE["Backend Layer - FastAPI"]
         direction TB
         API["POST /predict endpoint"]
+        REC["POST /recommend endpoint"]
+        RPT["POST /report endpoint"]
         VAL["Pydantic Validation"]
         INF["Model Inference"]
         SHAP["SHAP Computation"]
+        GEM["Gemini AI Service"]
+        PDF["LaTeX Report Engine"]
         
         API --> VAL --> INF --> SHAP
+        REC --> GEM
+        RPT --> PDF
     end
     
     subgraph FE["Frontend Layer - React"]
         direction TB
         FORM["SensorInputForm"]
-        PRED["PredictionDisplay<br/>(Donut Chart)"]
-        EXPL["ExplainabilityDisplay<br/>(SHAP Bar Chart)"]
+        PRED["PredictionDisplay<br/>(Confidence Bars)"]
+        EXPL["ExplainabilityModal<br/>(SHAP Bar Chart)"]
         RADAR["SystemHealthRadar<br/>(Spider Chart)"]
+        MAINT["MaintenanceRecommendations<br/>(AI-Powered)"]
+        GLOSS["GlossarySidePanel<br/>(Data Bank)"]
     end
     
     DS --> |"Model Artifacts"| BE
@@ -144,20 +152,24 @@ Each fault type has distinct sensor signatures that the model learns to recogniz
 
 ## Technology Stack
 
-| Layer               | Technology                  | Purpose                         |
-| ------------------- | --------------------------- | ------------------------------- |
-| **ML Model**        | LightGBM                    | Gradient boosting classifier    |
-| **Backend**         | FastAPI (Python)            | REST API for predictions        |
-| **Frontend**        | React                       | Interactive dashboard           |
-| **Explainability**  | SHAP                        | Feature importance explanations |
-| **Charting**        | Recharts                    | Visualization components        |
-| **Data Processing** | Pandas, NumPy, Scikit-learn | Data manipulation               |
+| Layer               | Technology                  | Purpose                              |
+| ------------------- | --------------------------- | ------------------------------------ |
+| **ML Model**        | LightGBM                    | Gradient boosting classifier         |
+| **Backend**         | FastAPI (Python)            | REST API for predictions & reports   |
+| **Frontend**        | React                       | Interactive dashboard                |
+| **Explainability**  | SHAP                        | Feature importance explanations      |
+| **AI Recommendations** | Google Gemini (2.5 Flash Lite) | Context-aware maintenance advice |
+| **Charting (FE)**   | Recharts                    | Frontend visualization components   |
+| **Charting (PDF)**  | Matplotlib                  | Report chart generation              |
+| **Report Engine**   | Jinja2 + LaTeX (pdflatex)   | PDF diagnostic report generation     |
+| **Data Processing** | Pandas, NumPy, Scikit-learn | Data manipulation                    |
+| **Testing**         | Pytest, Hypothesis, React Testing Library | Unit, integration & property-based tests |
 
 ---
 
 ## Data Flow Diagram
 
-This sequence diagram shows how a prediction request flows through the system:
+This sequence diagram shows how prediction, recommendation, and report requests flow through the system:
 
 ```mermaid
 sequenceDiagram
@@ -166,6 +178,8 @@ sequenceDiagram
     participant BE as FastAPI Backend
     participant Model as LightGBM Model
     participant SHAP as SHAP Explainer
+    participant Gemini as Google Gemini
+    participant LaTeX as LaTeX Engine
     
     User->>FE: Enter sensor readings
     User->>FE: Click "Analyze"
@@ -179,30 +193,78 @@ sequenceDiagram
     BE-->>FE: JSON response
     FE->>FE: Render charts
     FE-->>User: Display prediction + explanation
+    
+    User->>FE: Click "Deep Scan"
+    FE->>BE: POST /recommend (fault + sensors + SHAP)
+    BE->>Gemini: Generate recommendations
+    Gemini-->>BE: Maintenance advice text
+    BE-->>FE: JSON response
+    FE-->>User: Display AI recommendations
+    
+    User->>FE: Click "Download Report"
+    FE->>BE: POST /report (full diagnostic data)
+    BE->>BE: Generate charts (Matplotlib)
+    BE->>LaTeX: Compile PDF (pdflatex)
+    LaTeX-->>BE: PDF file
+    BE-->>FE: FileResponse (PDF)
+    FE-->>User: Download PDF report
 ```
 
-The entire prediction cycle completes in under 100ms, enabling real-time diagnostics.
+The prediction cycle completes in under 100ms. Recommendations and report generation take a few seconds due to Gemini API calls and LaTeX compilation.
 
 ---
 
 ## Setup Instructions
+
+### Quick Start (Recommended)
+
+The project includes a `build.sh` script that automates the entire setup process:
+
+```bash
+chmod +x build.sh
+./build.sh
+```
+
+This script will:
+1. Create a Python virtual environment
+2. Install backend dependencies
+3. Install frontend dependencies
+4. Run Jupyter notebooks to generate ML artifacts (if not present)
+5. Start the backend server on port 8000
+6. Start the frontend dev server on port 3000
+
+To clean up all generated files (venv, node_modules, artifacts, etc.):
+```bash
+chmod +x clean.sh
+./clean.sh
+```
 
 ### Prerequisites
 
 - Python 3.8+
 - Node.js 14+
 - npm or yarn
+- pdflatex (for PDF report generation — install via `sudo apt install texlive-latex-base texlive-latex-extra`)
+- A Google Gemini API key (for AI-powered maintenance recommendations)
+
+### Environment Configuration
+
+Create a `.env` file in the `backend/` directory with your Gemini API key:
+```bash
+echo "GEMINI_API_KEY=your_api_key_here" > backend/.env
+```
 
 ### Backend Setup
 
-1. Navigate to the backend directory:
+1. Create and activate a virtual environment from the **project root**:
 ```bash
-cd backend
+python3 -m venv venv
+source venv/bin/activate
 ```
 
 2. Install Python dependencies:
 ```bash
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
 3. Ensure model artifacts exist in `backend/artifacts/`:
@@ -210,15 +272,20 @@ pip install -r requirements.txt
    - `preprocessor.pkl`
    - `shap_explainer.pkl`
 
-   If artifacts don't exist, run the Jupyter notebooks in order (see `notebooks/README.md`)
+   If artifacts don't exist, run the notebook pipeline:
+   ```bash
+   cd backend && python run_notebooks.py
+   ```
 
-4. Start the FastAPI server:
+4. Start the FastAPI server **from the project root**:
 ```bash
-uvicorn main:app --reload --port 8000
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
 The API will be available at `http://localhost:8000`
 API documentation (Swagger UI) at `http://localhost:8000/docs`
+
+> **Important**: The server must be started from the project root directory. See `backend/Backenr_README.md` for details.
 
 ### Frontend Setup
 
@@ -262,7 +329,7 @@ flowchart TD
     
     ANALYZE["Click Analyze Button"] --> RESULTS["View Results"]
     
-    RESULTS --> DONUT["Donut Chart<br/>Fault Probabilities"]
+    RESULTS --> DONUT["Confidence Bars<br/>Fault Probabilities"]
     RESULTS --> SHAPBAR["SHAP Bar Chart<br/>Feature Contributions"]
     RESULTS --> SPIDER["Spider Chart<br/>System Health Radar"]
     
@@ -270,7 +337,14 @@ flowchart TD
     SHAPBAR --> INTERPRET
     SPIDER --> INTERPRET
     
-    INTERPRET --> ACTION{Take Action?}
+    INTERPRET --> DEEPSCAN{Deep Scan?}
+    DEEPSCAN --> |"Yes"| GEMINI["AI Maintenance Advice"]
+    DEEPSCAN --> |"No"| ACTION
+    GEMINI --> REPORT{Download Report?}
+    REPORT --> |"Yes"| PDF["PDF Diagnostic Report"]
+    REPORT --> |"No"| ACTION
+    
+    ACTION{Take Action?}
     ACTION --> |"Yes"| MAINTAIN["Schedule Maintenance"]
     ACTION --> |"No"| MONITOR["Continue Monitoring"]
     
@@ -374,12 +448,14 @@ Key metrics:
 
 ### Backend Issues
 
-| Problem                           | Solution                              |
-| --------------------------------- | ------------------------------------- |
-| `ModuleNotFoundError`             | Run `pip install -r requirements.txt` |
-| `FileNotFoundError` for artifacts | Run Jupyter notebooks in order        |
-| CORS errors                       | Verify CORS middleware in `main.py`   |
-| Port 8000 in use                  | Use `--port 8001` flag                |
+| Problem                           | Solution                                            |
+| --------------------------------- | --------------------------------------------------- |
+| `ModuleNotFoundError`             | Run server from **project root**, not `backend/`    |
+| `FileNotFoundError` for artifacts | Run `cd backend && python run_notebooks.py`         |
+| CORS errors                       | Verify CORS middleware in `main.py`                 |
+| Port 8000 in use                  | Use `--port 8001` flag                              |
+| Gemini recommendations fail       | Check `GEMINI_API_KEY` in `backend/.env`            |
+| PDF report generation fails       | Install pdflatex: `sudo apt install texlive-latex-base texlive-latex-extra` |
 
 ### Frontend Issues
 
@@ -395,17 +471,35 @@ Key metrics:
 
 ```
 .
+├── build.sh                    # One-command project setup & launch
+├── clean.sh                    # Full project cleanup script
 ├── backend/
-│   ├── main.py                 # FastAPI application
-│   ├── models/                 # Pydantic models
-│   ├── services/               # Business logic
-│   ├── artifacts/              # Trained model files
-│   ├── tests/                  # Backend tests
+│   ├── main.py                 # FastAPI application (3 endpoints)
+│   ├── models/                 # Pydantic request/response models
+│   ├── services/
+│   │   ├── predictor.py        # Prediction & SHAP logic (with LRU cache)
+│   │   ├── gemini_service.py   # Google Gemini AI integration
+│   │   ├── report_service.py   # LaTeX PDF report generation
+│   │   └── chart_generator.py  # Matplotlib chart generation for reports
+│   ├── artifacts/              # Trained model files (.pkl, .npy)
+│   ├── templates/              # LaTeX report template
+│   ├── generated_reports/      # Output directory for PDF reports
+│   ├── tests/                  # Pytest + Hypothesis test suites
+│   ├── run_notebooks.py        # Automated notebook pipeline runner
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── components/         # React components
-│   │   └── App.jsx             # Main application
+│   │   ├── components/         # React components + CSS modules
+│   │   │   ├── SensorInputForm      # Sensor input with preset scenarios
+│   │   │   ├── PredictionDisplay     # Fault classification display
+│   │   │   ├── SystemHealthRadar     # Spider/radar chart
+│   │   │   ├── ExplainabilityDisplay # SHAP bar chart
+│   │   │   ├── ExplainabilityModal   # Full-screen SHAP view
+│   │   │   ├── MaintenanceRecommendations  # AI recommendations panel
+│   │   │   ├── GlossarySidePanel     # Data Bank reference panel
+│   │   │   └── __tests__/            # Component test suites
+│   │   └── App.jsx             # Main application layout
+│   ├── Design Principle/       # UI design specification files
 │   ├── public/
 │   └── package.json
 ├── notebooks/
@@ -415,8 +509,10 @@ Key metrics:
 │   └── 04_Model_Explainability_Export.ipynb
 ├── data/
 │   └── marine_engine_fault_dataset.csv
-├── docs/
-│   └── *.md                    # Documentation files
+├── logos/                      # Brand assets (SVG/PNG)
+├── docs/                       # Documentation files
+├── thesis/                     # LaTeX thesis source
+├── Draft_Proposal/             # Project proposal (LaTeX)
 └── README.md
 ```
 
@@ -426,9 +522,15 @@ Key metrics:
 
 ### Backend Tests
 ```bash
-cd backend
-pytest tests/
+# From project root
+python -m pytest backend/tests/ -v
 ```
+
+Test suites include:
+- `test_endpoints.py` — Integration tests for all API endpoints (`/predict`, `/recommend`, `/report`)
+- `test_models.py` — Pydantic model validation tests
+- `test_predictor.py` — Prediction logic and SHAP computation tests
+- `test_properties.py` — Property-based tests using Hypothesis (fuzz testing sensor inputs)
 
 ### Frontend Tests
 ```bash
@@ -436,14 +538,26 @@ cd frontend
 npm test
 ```
 
+Component tests cover `SensorInputForm`, `PredictionDisplay`, `ExplainabilityDisplay`, and `SystemHealthRadar`.
+
 ---
 
 ## API Documentation
 
+The backend exposes three main endpoints:
+
+| Endpoint          | Method | Description                                  |
+| ----------------- | ------ | -------------------------------------------- |
+| `/predict`        | POST   | Fault prediction with SHAP explanations      |
+| `/recommend`      | POST   | AI-generated maintenance recommendations     |
+| `/report`         | POST   | PDF diagnostic report download               |
+| `/`               | GET    | Health check                                 |
+| `/docs`           | GET    | Interactive Swagger UI                       |
+
 For detailed API documentation, start the backend server and visit:
 `http://localhost:8000/docs`
 
-See `backend/README.md` for more details on API endpoints.
+See `backend/Backenr_README.md` for full endpoint schemas and usage examples.
 
 ---
 
