@@ -247,6 +247,12 @@ chmod +x clean.sh
 ./clean.sh
 ```
 
+#### Kill all Terminals
+
+```bash
+pkill -f "uvicorn backend.main:app" 2>/dev/null; pkill -f "react-scripts start" 2>/dev/null; pkill -f "node.*react" 2>/dev/null; echo "Cleaned"
+```
+
 ### Prerequisites
 
 - Python 3.8+
