@@ -18,7 +18,7 @@ def _escape_latex(text):
         '%': r'\%',
         '$': r'\$',
         '#': r'\#',
-        '_': r'\_',
+        '_': r'\_\allowbreak{}',
         '{': r'\{',
         '}': r'\}',
         '~': r'\textasciitilde{}',

@@ -11,31 +11,40 @@ import matplotlib.patches as mpatches
 from matplotlib.gridspec import GridSpec
 
 
-# ── Color Palette (matches the AIMS UI) ──────────────────────────────────────
-NAVY      = '#003366'
-ORANGE    = '#CC6600'
-TEAL      = '#0e7490'
-SLATE     = '#334155'
-SUCCESS   = '#22c55e'
-WARNING   = '#f59e0b'
-DANGER    = '#ef4444'
-LIGHT_BG  = '#f8fafc'
-GRID_CLR  = '#e2e8f0'
+# ── Color Palette — Deep Maritime (matches report template) ────────────────────
+NAVY      = '#0a192f'
+COPPER    = '#b87333'
+COPPER_LT = '#deae75'
+STEEL     = '#4682b4'
+CHARCOAL  = '#23272e'
+MID_GRAY  = '#78788c'
+SUCCESS   = '#228b5e'
+WARNING   = '#c88c14'
+DANGER    = '#be3232'
+LIGHT_BG  = '#f8f6f1'
+GRID_CLR  = '#e0ddd6'
+WARM_BG   = '#fefcf8'
 
 # Positive / Negative SHAP colours
-SHAP_POS  = '#ef4444'   # red  – pushes toward fault
-SHAP_NEG  = '#3b82f6'   # blue – pushes away from fault
+SHAP_POS  = '#be3232'   # red  – pushes toward fault
+SHAP_NEG  = '#4682b4'   # steel blue – pushes away from fault
 
 
 def _apply_base_style(fig, ax):
-    """Apply shared styling to every chart."""
+    """Apply shared styling to every chart — refined maritime aesthetic."""
+    import matplotlib
+    matplotlib.rcParams['font.family'] = 'serif'
+    matplotlib.rcParams['font.size'] = 10
+
     fig.patch.set_facecolor('white')
     ax.set_facecolor('white')
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
     ax.spines['left'].set_color(GRID_CLR)
     ax.spines['bottom'].set_color(GRID_CLR)
-    ax.tick_params(colors=SLATE, labelsize=9)
+    ax.spines['left'].set_linewidth(0.6)
+    ax.spines['bottom'].set_linewidth(0.6)
+    ax.tick_params(colors=CHARCOAL, labelsize=9, width=0.6)
 
 
 def generate_shap_waterfall(shap_values: dict, prediction_label: str,
@@ -64,7 +73,7 @@ def generate_shap_waterfall(shap_values: dict, prediction_label: str,
                    edgecolor='white', linewidth=0.5, zorder=3)
 
     # Zero line
-    ax.axvline(0, color=SLATE, linewidth=0.8, zorder=2)
+    ax.axvline(0, color=CHARCOAL, linewidth=0.8, zorder=2)
 
     # Value labels
     for bar, val in zip(bars, values):
@@ -74,18 +83,20 @@ def generate_shap_waterfall(shap_values: dict, prediction_label: str,
         x_text = x_pos + offset if val >= 0 else x_pos - offset
         ax.text(x_text, bar.get_y() + bar.get_height() / 2,
                 f'{val:+.4f}', va='center', ha=ha,
-                fontsize=8, color=SLATE, fontweight='500')
+                fontsize=8, color=CHARCOAL, fontweight='500')
 
     ax.set_xlabel('SHAP Value (impact on prediction)', fontsize=10,
-                  color=SLATE, labelpad=10)
+                  color=CHARCOAL, labelpad=10, fontstyle='italic')
     ax.set_title(f'Feature Importance — "{prediction_label}"',
-                 fontsize=12, fontweight='bold', color=NAVY, pad=14)
+                 fontsize=13, fontweight='bold', color=NAVY, pad=16,
+                 fontfamily='sans-serif')
 
     # Legend
     pos_patch = mpatches.Patch(color=SHAP_POS, label='Pushes toward fault')
     neg_patch = mpatches.Patch(color=SHAP_NEG, label='Pushes away from fault')
     ax.legend(handles=[pos_patch, neg_patch], loc='lower right',
-              fontsize=8, framealpha=0.9, edgecolor=GRID_CLR)
+              fontsize=8, framealpha=0.95, edgecolor=GRID_CLR,
+              facecolor='white', fancybox=False)
 
     ax.grid(axis='x', linestyle='--', alpha=0.4, color=GRID_CLR, zorder=0)
     ax.set_xlim(auto=True)
@@ -117,9 +128,9 @@ def generate_probability_chart(probabilities: dict, prediction_label: str,
             if prediction_label == 'Normal':
                 colors.append(SUCCESS)
             else:
-                colors.append(ORANGE)
+                colors.append(COPPER)
         else:
-            colors.append('#cbd5e1')  # muted slate
+            colors.append('#d5d0c8')  # warm muted gray
 
     # Reverse for top-down display
     labels.reverse(); values.reverse(); colors.reverse()
@@ -133,11 +144,13 @@ def generate_probability_chart(probabilities: dict, prediction_label: str,
     for bar, val in zip(bars, values):
         ax.text(bar.get_width() + 0.8, bar.get_y() + bar.get_height() / 2,
                 f'{val:.1f}%', va='center', ha='left',
-                fontsize=8.5, color=SLATE, fontweight='500')
+                fontsize=8.5, color=CHARCOAL, fontweight='500')
 
-    ax.set_xlabel('Probability (%)', fontsize=10, color=SLATE, labelpad=10)
+    ax.set_xlabel('Probability (%)', fontsize=10, color=CHARCOAL,
+                  labelpad=10, fontstyle='italic')
     ax.set_title('Fault Classification Confidence',
-                 fontsize=12, fontweight='bold', color=NAVY, pad=14)
+                 fontsize=13, fontweight='bold', color=NAVY, pad=16,
+                 fontfamily='sans-serif')
     ax.set_xlim(0, max(values) * 1.18)
     ax.grid(axis='x', linestyle='--', alpha=0.4, color=GRID_CLR, zorder=0)
 
@@ -210,28 +223,30 @@ def generate_sensor_deviation_chart(sensor_data: dict, output_path: str) -> str:
     ax.set_ylim(0, r_max)
 
     # Baseline ring (ideal = 1.0) — octagonal
-    ax.plot(grid_angles_closed, [1.0] * (N + 1), color=GRID_CLR,
+    ax.plot(grid_angles_closed, [1.0] * (N + 1), color=COPPER_LT,
             linewidth=1.5, linestyle='--', label='Baseline', zorder=2)
-    ax.fill(grid_angles_closed, [1.0] * (N + 1), color=GRID_CLR, alpha=0.08)
+    ax.fill(grid_angles_closed, [1.0] * (N + 1), color=COPPER_LT, alpha=0.06)
 
     # Actual readings
-    ax.plot(angles, values, color=TEAL, linewidth=2, zorder=3)
-    ax.fill(angles, values, color=TEAL, alpha=0.15)
+    ax.plot(angles, values, color=STEEL, linewidth=2.2, zorder=3)
+    ax.fill(angles, values, color=STEEL, alpha=0.12)
 
     # Markers
-    ax.scatter(angles[:-1], values[:-1], color=TEAL, s=28, zorder=4,
-               edgecolors='white', linewidths=0.8)
+    ax.scatter(angles[:-1], values[:-1], color=STEEL, s=32, zorder=4,
+               edgecolors='white', linewidths=1.0)
 
     # Labels
     short_labels = [f.replace('_', '\n').replace('Cylinder', 'Cyl') for f in features]
     ax.set_xticks(angles[:-1])
-    ax.set_xticklabels(short_labels, fontsize=7, color=SLATE)
+    ax.set_xticklabels(short_labels, fontsize=7, color=CHARCOAL)
 
     ax.set_title('Sensor Health Profile',
-                 fontsize=12, fontweight='bold', color=NAVY, pad=20)
+                 fontsize=13, fontweight='bold', color=NAVY, pad=22,
+                 fontfamily='sans-serif')
 
     ax.legend(loc='upper right', bbox_to_anchor=(1.25, 1.1),
-              fontsize=8, framealpha=0.9, edgecolor=GRID_CLR)
+              fontsize=8, framealpha=0.95, edgecolor=GRID_CLR,
+              facecolor='white', fancybox=False)
 
     plt.tight_layout()
     filepath = os.path.join(output_path, 'sensor_radar.png')

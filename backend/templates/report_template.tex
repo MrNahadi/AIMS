@@ -1,12 +1,17 @@
 \documentclass[11pt, a4paper]{article}
 
 % ==============================================================================
-% AIMS Diagnostic Report Template — Styled
+% AIMS Diagnostic Report — Premium Maritime Edition
 % ==============================================================================
 
-% ── Packages ──────────────────────────────────────────────────────────────────
+% ── Typography ────────────────────────────────────────────────────────────────
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{tgpagella}                 % Palatino-inspired serif — elegant & authoritative
+\usepackage[scale=0.92]{tgheros}       % Clean Helvetica-like sans for headings
+\usepackage{microtype}                 % Optical margin alignment & font expansion
+
+% ── Core Packages ─────────────────────────────────────────────────────────────
 \usepackage{geometry}
 \usepackage{graphicx}
 \usepackage{fancyhdr}
@@ -18,57 +23,89 @@
 \usepackage{enumitem}
 \usepackage{tabularx}
 \usepackage{colortbl}
-\usepackage{multicol}
+\usepackage{tikz}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{eso-pic}                   % Background decorations on every page
 
 % ── Page Layout ───────────────────────────────────────────────────────────────
-\geometry{a4paper, top=2cm, bottom=2.5cm, left=1in, right=1in}
-\onehalfspacing
+\geometry{a4paper, top=2.8cm, bottom=2.8cm, left=2.4cm, right=2cm,
+          headheight=16pt}
+\setstretch{1.35}
 
-% ── Colour Palette ────────────────────────────────────────────────────────────
-\definecolor{primary}{RGB}{0, 51, 102}
-\definecolor{secondary}{RGB}{204, 102, 0}
-\definecolor{accent}{RGB}{14, 116, 144}
-\definecolor{success}{RGB}{34, 197, 94}
-\definecolor{warning}{RGB}{245, 158, 11}
-\definecolor{danger}{RGB}{239, 68, 68}
-\definecolor{lightbg}{RGB}{248, 250, 252}
-\definecolor{slate}{RGB}{51, 65, 85}
-\definecolor{gridline}{RGB}{226, 232, 240}
+% ── Colour Palette — Deep Maritime ───────────────────────────────────────────
+\definecolor{navy}{RGB}{10, 25, 47}
+\definecolor{copper}{RGB}{184, 115, 51}
+\definecolor{copperlight}{RGB}{222, 174, 117}
+\definecolor{steelblue}{RGB}{70, 130, 180}
+\definecolor{cream}{RGB}{252, 249, 242}
+\definecolor{warmgray}{RGB}{245, 242, 235}
+\definecolor{charcoal}{RGB}{35, 39, 46}
+\definecolor{midgray}{RGB}{120, 120, 130}
+\definecolor{success}{RGB}{34, 139, 94}
+\definecolor{warning}{RGB}{200, 140, 20}
+\definecolor{danger}{RGB}{190, 50, 50}
+\definecolor{tablebg}{RGB}{248, 246, 241}
 
 % ── Hyperlinks ────────────────────────────────────────────────────────────────
 \hypersetup{
     colorlinks=true,
-    linkcolor=primary,
-    urlcolor=accent,
-    citecolor=primary,
+    linkcolor=navy,
+    urlcolor=steelblue,
+    citecolor=navy,
+}
+
+% ── Vertical Copper Accent — Every Page ───────────────────────────────────────
+\AddToShipoutPictureBG{%
+    \AtPageLowerLeft{%
+        \color{copper}%
+        \rule{3pt}{\paperheight}%
+    }%
 }
 
 % ── Header / Footer ──────────────────────────────────────────────────────────
 \pagestyle{fancy}
 \fancyhf{}
-\fancyfoot[L]{\scriptsize\textcolor{slate}{AI-Integrated Marine System v2.0}}
-\fancyfoot[R]{\small\textcolor{slate}{\thepage}}
 \renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0.3pt}
-\renewcommand{\footrule}{\hbox to\headwidth{\color{gridline}\leaders\hrule height \footrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[C]{\vspace{0.2em}{\color{warmgray}\rule{\textwidth}{0.4pt}}}
+\fancyfoot[L]{\small\textsf{\textcolor{midgray}{AIMS — AI-Integrated Marine System}}}
+\fancyfoot[R]{\small\textsf{\textcolor{copper}{\textbf{\thepage}}}}
 
-% ── Custom Section Styling ────────────────────────────────────────────────────
-\usepackage{titlesec}
+% ── Section Styling ───────────────────────────────────────────────────────────
 \titleformat{\section}
-    {\Large\bfseries\color{primary}}
-    {\thesection}{0.8em}{}
-    [\vspace{-0.5em}{\color{secondary}\rule{\textwidth}{1.5pt}}]
+    {\sffamily\Large\bfseries\color{navy}}
+    {}
+    {0em}
+    {{\color{copper}\rule[-0.15em]{3pt}{1.15em}}\hspace{8pt}}
+    [\vspace{-0.3em}{\color{copperlight}\rule{\textwidth}{0.6pt}}]
 
 \titleformat{\subsection}
-    {\large\bfseries\color{accent}}
+    {\sffamily\large\bfseries\color{charcoal}}
     {\thesubsection}{0.6em}{}
+
+% ── tcolorbox Styles ──────────────────────────────────────────────────────────
+\tcbset{
+    aimscard/.style={
+        enhanced,
+        boxrule=0pt,
+        frame hidden,
+        borderline west={3pt}{0pt}{copper},
+        colback=warmgray,
+        coltext=charcoal,
+        sharp corners,
+        left=12pt, right=12pt, top=10pt, bottom=10pt,
+        fonttitle=\sffamily\bfseries\color{navy},
+        shadow={1.5pt}{-1.5pt}{0pt}{black!8},
+    },
+}
 
 % ── Custom List Styling ──────────────────────────────────────────────────────
 \setlist[itemize]{
-    label=\textcolor{secondary}{\textbullet},
+    label={\textcolor{copper}{\rule[0.1ex]{4pt}{4pt}}},
     leftmargin=1.5em,
-    itemsep=0.3em,
-    parsep=0.1em
+    itemsep=0.35em,
+    parsep=0.15em
 }
 
 % ==============================================================================
@@ -79,52 +116,82 @@
 %  TITLE PAGE
 % ══════════════════════════════════════════════════════════════════════════════
 \begin{titlepage}
+
+% ── Full-page navy background with geometric accents ──
+\begin{tikzpicture}[remember picture, overlay]
+    % Deep navy fill
+    \fill[navy] (current page.south west) rectangle (current page.north east);
+    % Left copper accent strip
+    \fill[copper] (current page.south west) rectangle ([xshift=6pt]current page.north west);
+    % Subtle diagonal texture
+    \foreach \i in {-20,-18,...,40} {
+        \draw[white, opacity=0.012, line width=0.5pt]
+            ([yshift=\i cm]current page.south west) -- ([yshift=\i cm + 10cm]current page.south east);
+    }
+    % Bottom copper bar
+    \fill[copper, opacity=0.85]
+        ([yshift=2.4cm]current page.south west) rectangle ([yshift=2.8cm]current page.south east);
+    % Top thin copper line
+    \fill[copper, opacity=0.5]
+        ([yshift=-1.8cm]current page.north west) rectangle ([yshift=-1.84cm]current page.north east);
+\end{tikzpicture}
+
 \begin{center}
 
-\vspace*{1.5cm}
+\vspace*{1cm}
 
 % ── Logo ──
 \BLOCK{if logo_path}
-\includegraphics[width=3.5cm]{\VAR{logo_path}}
-\vspace{0.8cm}
+\includegraphics[width=3cm]{\VAR{logo_path}}
+\vspace{0.5cm}
 \BLOCK{endif}
 
-% ── Title Block ──
-{\color{primary}\rule{\textwidth}{2pt}}
-\vspace{0.6cm}
+\vspace{0.8cm}
 
-{\Huge\bfseries\color{primary} Marine Engine\\[0.3em] Diagnostic Report}
+% ── Title Typography ──
+{\fontsize{32}{38}\selectfont\sffamily\bfseries\color{white}Marine Engine\\[0.15em]
+Diagnostic Report}
 
-\vspace{0.4cm}
-{\rule{6cm}{1.2pt}}
-\vspace{0.6cm}
+\vspace{0.5cm}
+{\color{copper}\rule{5cm}{1.2pt}}
+\vspace{0.5cm}
 
-{\Large\color{slate} AI-Integrated Marine System}
+{\large\sffamily\color{copperlight} AI-Integrated Marine System}
 
-\vspace{1.5cm}
+\vspace{2cm}
 
 % ── Diagnostic Summary Card ──
-\colorbox{lightbg}{%
-\begin{minipage}{0.85\textwidth}
-\vspace{0.8em}
+\begin{tcolorbox}[
+    enhanced,
+    width=0.78\textwidth,
+    boxrule=0pt,
+    frame hidden,
+    colback=white,
+    coltext=charcoal,
+    arc=3pt,
+    left=20pt, right=20pt, top=18pt, bottom=18pt,
+    shadow={3pt}{-3pt}{0pt}{black!25},
+    borderline north={2.5pt}{0pt}{copper},
+]
 \centering
-{\large\bfseries\color{primary} Diagnostic Summary}\\[0.8em]
-\begin{tabular}{rl}
-    \textcolor{slate}{\textbf{Fault Detected:}} & {\large\bfseries\color{secondary} \VAR{prediction_label}} \\[0.5em]
-    \textcolor{slate}{\textbf{Confidence:}} & {\large\bfseries \VAR{confidence}\%} \\[0.5em]
-    \textcolor{slate}{\textbf{Report Generated:}} & \VAR{date} \\
+{\sffamily\large\bfseries\color{navy} Diagnostic Summary}\\[1em]
+\begin{tabular}{r@{\hskip 14pt}l}
+    \textsf{\textcolor{midgray}{Fault Detected}} &
+        {\large\sffamily\bfseries\color{copper} \VAR{prediction_label}} \\[0.7em]
+    \textsf{\textcolor{midgray}{Confidence}} &
+        {\large\sffamily\bfseries\color{navy} \VAR{confidence}\%} \\[0.7em]
+    \textsf{\textcolor{midgray}{Report Date}} &
+        {\sffamily\color{charcoal} \VAR{date}} \\
 \end{tabular}
-\vspace{0.8em}
-\end{minipage}%
-}
+\end{tcolorbox}
 
 \vfill
 
-{\small\color{slate} Generated by \textbf{AIMS} --- AI-Integrated Marine System}\\[0.3em]
-{\small\color{slate} Built for the GDG Datathon 2026}
+{\small\sffamily\color{white!70} Generated by \textbf{\color{white}AIMS} — AI-Integrated Marine System}\\[0.25em]
+{\small\sffamily\color{white!50} Built for the GDG Datathon 2026}
 
-\vspace{1cm}
-{\color{primary}\rule{\textwidth}{2pt}}
+\vspace{0.8cm}
+
 \end{center}
 \end{titlepage}
 
@@ -133,29 +200,33 @@
 % ══════════════════════════════════════════════════════════════════════════════
 \section*{Sensor Readings}
 
+\vspace{0.3em}
 \begin{table}[H]
 \centering
-\rowcolors{2}{lightbg}{white}
+\rowcolors{2}{tablebg}{white}
 \begin{tabularx}{0.92\textwidth}{Xl}
 \toprule
-\rowcolor{primary}
-\textcolor{white}{\textbf{Sensor Parameter}} & \textcolor{white}{\textbf{Reading}} \\
+\rowcolor{navy}
+\textsf{\textcolor{white}{\textbf{Sensor Parameter}}} &
+    \textsf{\textcolor{white}{\textbf{Reading}}} \\
 \midrule
 \BLOCK{for key, value in sensor_data}
-\VAR{key} & \VAR{value} \\
+\textsf{\VAR{key}} & \textsf{\VAR{value}} \\
 \BLOCK{endfor}
 \bottomrule
 \end{tabularx}
-\caption*{\small\color{slate} Raw sensor telemetry at time of diagnosis}
 \end{table}
+\vspace{-0.3em}
+{\small\sffamily\color{midgray} Raw sensor telemetry at time of diagnosis}
 
 % ── Sensor Radar Chart ──
 \BLOCK{if sensor_radar_path}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.68\textwidth]{\VAR{sensor_radar_path}}
-\caption*{\small\color{slate} Normalised sensor readings against baseline operating range}
+\includegraphics[width=0.65\textwidth]{\VAR{sensor_radar_path}}
 \end{figure}
+\vspace{-0.5em}
+{\centering\small\sffamily\color{midgray} Normalised sensor readings against baseline operating range\par}
 \BLOCK{endif}
 
 \clearpage
@@ -166,51 +237,64 @@
 \BLOCK{if probability_chart_path}
 \section*{Classification Confidence}
 
-The model evaluated the sensor profile against all known fault categories.
-The chart below shows the probability distribution across each class.
+\begin{tcolorbox}[aimscard]
+\textsf{The model evaluated the sensor profile against all known fault categories.
+The chart below shows the probability distribution across each class.}
+\end{tcolorbox}
 
+\vspace{0.3em}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{\VAR{probability_chart_path}}
-\caption*{\small\color{slate} Probability scores for each fault classification category}
 \end{figure}
+\vspace{-0.5em}
+{\centering\small\sffamily\color{midgray} Probability scores for each fault classification category\par}
 \BLOCK{endif}
 
 % ══════════════════════════════════════════════════════════════════════════════
 %  EXPLAINABILITY — SHAP
 % ══════════════════════════════════════════════════════════════════════════════
 \BLOCK{if shap_values}
-\section*{Explainability --- SHAP Feature Importance}
+\section*{Explainability — SHAP Feature Importance}
 
-SHAP (SHapley Additive exPlanations) values quantify each sensor's contribution to the prediction.
+\begin{tcolorbox}[aimscard]
+\textsf{SHAP (SHapley Additive exPlanations) values quantify each sensor's
+contribution to the prediction.
 \textcolor{danger}{\textbf{Red}} bars push \emph{toward} the predicted fault;
-\textcolor{blue}{\textbf{blue}} bars push \emph{away} from it.
+\textcolor{steelblue}{\textbf{blue}} bars push \emph{away} from it.}
+\end{tcolorbox}
 
 % ── SHAP Chart ──
 \BLOCK{if shap_chart_path}
+\vspace{0.3em}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{\VAR{shap_chart_path}}
-\caption*{\small\color{slate} Diverging feature importance plot --- top contributing sensors}
 \end{figure}
+\vspace{-0.5em}
+{\centering\small\sffamily\color{midgray} Diverging feature importance — top contributing sensors\par}
 \BLOCK{endif}
+
+\vspace{0.5em}
 
 % ── SHAP Table ──
 \begin{table}[H]
 \centering
-\rowcolors{2}{lightbg}{white}
+\rowcolors{2}{tablebg}{white}
 \begin{tabularx}{0.80\textwidth}{Xl}
 \toprule
-\rowcolor{primary}
-\textcolor{white}{\textbf{Feature}} & \textcolor{white}{\textbf{SHAP Value}} \\
+\rowcolor{navy}
+\textsf{\textcolor{white}{\textbf{Feature}}} &
+    \textsf{\textcolor{white}{\textbf{SHAP Value}}} \\
 \midrule
 \BLOCK{for feature, value in shap_values}
-\VAR{feature} & \VAR{value} \\
+\textsf{\VAR{feature}} & \textsf{\VAR{value}} \\
 \BLOCK{endfor}
 \bottomrule
 \end{tabularx}
-\caption*{\small\color{slate} Full SHAP values sorted by absolute impact (descending)}
 \end{table}
+\vspace{-0.3em}
+{\small\sffamily\color{midgray} Full SHAP values sorted by absolute impact (descending)}
 \BLOCK{endif}
 
 \clearpage
@@ -219,15 +303,27 @@ SHAP (SHapley Additive exPlanations) values quantify each sensor's contribution 
 %  MAINTENANCE RECOMMENDATIONS
 % ══════════════════════════════════════════════════════════════════════════════
 \BLOCK{if recommendations}
-\section*{Maintenance Recommendations \textnormal{\small\textit{\textcolor{accent}{(AI-Enhanced via Gemini)}}}}
+\section*{Maintenance Recommendations \textnormal{\small\textsf{\textit{\textcolor{steelblue}{(AI-Enhanced via Gemini)}}}}}
 
-\colorbox{lightbg}{%
-\begin{minipage}{0.94\textwidth}
-\vspace{0.6em}
+\begin{tcolorbox}[
+    enhanced,
+    breakable,
+    boxrule=0pt,
+    frame hidden,
+    borderline west={3pt}{0pt}{copper},
+    borderline south={0.6pt}{0pt}{copperlight},
+    colback=cream,
+    coltext=charcoal,
+    sharp corners,
+    left=14pt, right=14pt, top=12pt, bottom=12pt,
+    shadow={1.5pt}{-1.5pt}{0pt}{black!6},
+]
+\raggedright
+\emergencystretch=1em
+\tolerance=800
+\hyphenpenalty=50
 \VAR{recommendations}
-\vspace{0.6em}
-\end{minipage}%
-}
+\end{tcolorbox}
 \BLOCK{endif}
 
 % ══════════════════════════════════════════════════════════════════════════════
@@ -235,9 +331,11 @@ SHAP (SHapley Additive exPlanations) values quantify each sensor's contribution 
 % ══════════════════════════════════════════════════════════════════════════════
 \vfill
 \begin{center}
-{\color{primary}\rule{0.6\textwidth}{0.8pt}}\\[0.5em]
-{\small\color{slate} This report was automatically generated by \textbf{AIMS} --- AI-Integrated Marine System.}\\[0.2em]
-{\small\color{slate} Diagnostic predictions are advisory; always verify with qualified marine engineers.}
+{\color{copperlight}\rule{0.5\textwidth}{0.5pt}}\\[0.6em]
+{\small\sffamily\color{midgray} This report was automatically generated by
+    \textbf{\color{navy}AIMS} — AI-Integrated Marine System.}\\[0.2em]
+{\small\sffamily\color{midgray} Diagnostic predictions are advisory;
+    always verify with qualified marine engineers.}
 \end{center}
 
 \end{document}
