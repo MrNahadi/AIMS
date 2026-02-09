@@ -44,9 +44,9 @@ function App() {
                     </div>
                     <div className="header-title-block">
                         <div className="header-title">
-                            AIMS <span>{'//'}</span> CMD
+                            AIMS <span>{'·'}</span> CMD
                         </div>
-                        <div className="header-subtitle">Marine Engineering AI v2.0</div>
+                        <div className="header-subtitle">AI Marine Intelligent System v2.0</div>
                     </div>
                 </div>
 

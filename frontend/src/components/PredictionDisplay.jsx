@@ -28,11 +28,11 @@ const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapV
     };
 
     const getStatusColor = (label) => {
-        if (!label || label === 'Normal') return '#22c55e'; // success
+        if (!label || label === 'Normal') return '#4ade80';
         if (['Fuel Injection Fault', 'Cooling System Fault', 'Air Intake Restriction', 'Turbocharger Fault'].includes(label)) {
-            return '#ffb700'; // warning
+            return '#fbbf24';
         }
-        return '#ef4444'; // danger
+        return '#f87171';
     };
 
     const handleExportReport = async () => {
@@ -73,10 +73,38 @@ const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapV
 
     if (!predictionLabel) {
         return (
-            <div className="prediction-display">
-                <div className="status-section no-prediction">
-                    <span className="status-message">SYSTEM STANDBY</span>
-                    <p className="status-detail">Waiting for sensor data analysis…</p>
+            <div className="prediction-display standby">
+                <div className="standby-header">
+                    <span className="standby-badge">STANDBY</span>
+                </div>
+                <div className="standby-visual">
+                    <div className="standby-ring-container">
+                        <svg viewBox="0 0 120 120" className="standby-ring">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+                            <circle cx="60" cy="60" r="38" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+                            <circle cx="60" cy="60" r="26" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+                            <circle cx="60" cy="60" r="4" fill="rgba(255,255,255,0.1)" />
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" strokeDasharray="8 306" className="standby-orbit" />
+                        </svg>
+                    </div>
+                    <div className="standby-text">
+                        <span className="standby-title">DIAGNOSTIC ENGINE</span>
+                        <span className="standby-subtitle">Ready to analyze</span>
+                    </div>
+                </div>
+                <div className="standby-metrics">
+                    <div className="standby-metric">
+                        <span className="standby-metric-label">Fault Classes</span>
+                        <span className="standby-metric-value">8</span>
+                    </div>
+                    <div className="standby-metric">
+                        <span className="standby-metric-label">Sensors</span>
+                        <span className="standby-metric-value">16</span>
+                    </div>
+                    <div className="standby-metric">
+                        <span className="standby-metric-label">Model</span>
+                        <span className="standby-metric-value">XGB</span>
+                    </div>
                 </div>
             </div>
         );
@@ -126,7 +154,7 @@ const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapV
                 ))}
             </div>
 
-            <div className="actions-section" style={{ display: 'flex', gap: '10px', marginTop: '1rem' }}>
+            <div className="actions-section" style={{ display: 'flex', gap: '8px', marginTop: 'var(--spacing-md)' }}>
                 {hasShapValues && (
                     <button className="view-details-btn" onClick={onViewDetails} style={{ flex: 1 }}>
                         View Explainability Matrix
@@ -135,22 +163,7 @@ const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapV
                 <button
                     className="export-btn"
                     onClick={handleExportReport}
-                    style={{
-                        flex: 1,
-                        background: 'rgba(255, 255, 255, 0.1)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                        color: 'white',
-                        padding: '0.75rem',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        fontWeight: '600',
-                        fontSize: '0.875rem',
-                        transition: 'all 0.2s ease',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '0.5rem'
-                    }}
+                    style={{ flex: 1 }}
                 >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>

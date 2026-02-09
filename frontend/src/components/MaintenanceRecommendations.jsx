@@ -114,7 +114,38 @@ const MaintenanceRecommendations = ({ predictionLabel, sensorData, shapValues, o
         fetchRecommendations();
     }, [geminiRequested, predictionLabel, sensorData, shapValues]);
 
-    if (!predictionLabel) return null;
+    if (!predictionLabel) {
+        return (
+            <div className="maintenance-recommendations standby-mode">
+                <div className="recommendations-header">
+                    <div className="recommendation-icon" aria-hidden="true">📋</div>
+                    <div>
+                        <h3>Maintenance Protocols</h3>
+                    </div>
+                </div>
+                <div className="recommendations-standby">
+                    <div className="standby-checklist">
+                        {[
+                            { label: 'Fault Detection', status: 'ready' },
+                            { label: 'SHAP Analysis', status: 'ready' },
+                            { label: 'Risk Assessment', status: 'ready' },
+                            { label: 'Action Plan Generation', status: 'ready' },
+                            { label: 'Gemini AI Enhancement', status: 'optional' },
+                        ].map((item, i) => (
+                            <div key={i} className={`standby-check-item ${item.status}`}>
+                                <span className="standby-check-icon">{item.status === 'ready' ? '○' : '◇'}</span>
+                                <span className="standby-check-label">{item.label}</span>
+                                <span className="standby-check-status">{item.status}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="standby-note">
+                        <span>Run analysis to activate maintenance protocols</span>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     // Use dynamic if successful, otherwise fallback to hardcoded
     const recommendations = isGemini ? dynamicRecommendations : (RECOMMENDATIONS[predictionLabel] || []);
