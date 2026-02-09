@@ -78,6 +78,8 @@ frontend/dist/
 *.swo
 *~
 .DS_Store
+.agents/
+.agent/
 
 # Logs
 logs/
