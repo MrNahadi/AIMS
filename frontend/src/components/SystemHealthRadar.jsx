@@ -2,16 +2,19 @@ import React from 'react';
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import './SystemHealthRadar.css';
 
-// Safe operating ranges for top 8 key sensors
+// Safe operating ranges for key sensors
 const SAFE_RANGES = {
     Shaft_RPM: { min: 850, max: 1100, label: 'RPM' },
     Engine_Load: { min: 40, max: 100, label: 'Load (%)' },
+    Fuel_Flow: { min: 100, max: 170, label: 'Fuel Flow' },
+    Air_Pressure: { min: 1.0, max: 1.5, label: 'Air Press' },
     Oil_Temp: { min: 60, max: 95, label: 'Oil Temp' },
     Oil_Pressure: { min: 2.5, max: 4.5, label: 'Oil Press' },
     Vibration_X: { min: 0, max: 0.1, label: 'Vib X' },
     Vibration_Y: { min: 0, max: 0.1, label: 'Vib Y' },
     Vibration_Z: { min: 0, max: 0.1, label: 'Vib Z' },
-    Avg_Exhaust_Temp: { min: 350, max: 500, label: 'Avg Exhaust' }
+    Avg_Exhaust_Temp: { min: 350, max: 500, label: 'Avg Exhaust' },
+    Avg_Cylinder_Pressure: { min: 130, max: 160, label: 'Avg Cyl Press' }
 };
 
 const SystemHealthRadar = ({ sensorValues }) => {
@@ -32,6 +35,14 @@ const SystemHealthRadar = ({ sensorValues }) => {
         (sensorValues.Cylinder4_Exhaust_Temp || 0)
     ) / 4;
 
+    // Calculate average cylinder pressure
+    const avgCylinderPressure = (
+        (sensorValues.Cylinder1_Pressure || 0) +
+        (sensorValues.Cylinder2_Pressure || 0) +
+        (sensorValues.Cylinder3_Pressure || 0) +
+        (sensorValues.Cylinder4_Pressure || 0)
+    ) / 4;
+
     // Normalize sensor values to 0-100 scale based on safe ranges
     const normalizeValue = (value, min, max) => {
         const normalized = ((value - min) / (max - min)) * 100;
@@ -47,6 +58,7 @@ const SystemHealthRadar = ({ sensorValues }) => {
     const sensorLookup = {
         ...sensorValues,
         Avg_Exhaust_Temp: parseFloat(avgExhaustTemp.toFixed(1)),
+        Avg_Cylinder_Pressure: parseFloat(avgCylinderPressure.toFixed(1)),
     };
 
     const radarData = Object.entries(SAFE_RANGES).map(([key, range]) => {
