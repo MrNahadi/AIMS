@@ -133,15 +133,47 @@ class ReportService:
         """Prepare and sanitize data for LaTeX rendering."""
         prepared = {}
 
+        prediction_label = str(data.get("prediction_label", "Unknown"))
+        confidence_value = str(data.get("confidence", "N/A"))
+
         prepared["date"] = _escape_latex(
             data.get("date", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
         )
         prepared["prediction_label"] = _escape_latex(
-            data.get("prediction_label", "Unknown")
+            prediction_label
         )
         prepared["confidence"] = _escape_latex(
-            str(data.get("confidence", "N/A"))
+            confidence_value
         )
+
+        if prediction_label == "Normal":
+            prepared["severity_label"] = "Nominal"
+            prepared["severity_color"] = "goodgreen"
+            prepared["executive_statement"] = (
+                "The submitted engine telemetry is consistent with nominal operating "
+                "conditions. No immediate fault condition has been identified by the model."
+            )
+        elif prediction_label in {
+            "Fuel Injection Fault",
+            "Cooling System Fault",
+            "Turbocharger Fault",
+            "Air Intake Restriction",
+        }:
+            prepared["severity_label"] = "Advisory"
+            prepared["severity_color"] = "amber"
+            prepared["executive_statement"] = (
+                "The model detected a non-critical but actionable fault signature. "
+                "Engineering review and targeted corrective action are recommended."
+            )
+        else:
+            prepared["severity_label"] = "Critical"
+            prepared["severity_color"] = "dangerred"
+            prepared["executive_statement"] = (
+                "The model detected a high-risk fault signature that may affect engine "
+                "reliability or safe operation. Immediate engineering attention is advised."
+            )
+
+        prepared["executive_statement"] = _escape_latex(prepared["executive_statement"])
 
         # sensor_data: convert dict to list of (escaped_key, escaped_value) tuples
         sensor_data = data.get("sensor_data", {})
@@ -161,8 +193,13 @@ class ReportService:
                 (_escape_latex(str(k)), _escape_latex(f"{float(v):.4f}"))
                 for k, v in sorted_shap
             ]
+            prepared["top_features"] = [
+                _escape_latex(str(k).replace("_", " "))
+                for k, _ in sorted_shap[:3]
+            ]
         else:
             prepared["shap_values"] = None
+            prepared["top_features"] = []
 
         recommendations = data.get("recommendations")
         if recommendations:
@@ -202,15 +239,19 @@ class ReportService:
                 print(f"Chart generation failed (non-fatal): {e}")
 
             # ── Resolve logo path ──────────────────────────────────────
-            logo_src = os.path.join(
-                os.path.dirname(__file__), '..', 'templates', 'Union.png')
-            logo_src = os.path.abspath(logo_src)
-            if os.path.exists(logo_src):
-                logo_dest = os.path.join(temp_dir, 'logo.png')
-                shutil.copy2(logo_src, logo_dest)
-                prepared['logo_path'] = 'logo.png'
-            else:
-                prepared['logo_path'] = None  # skip logo gracefully
+            logo_candidates = [
+                os.path.abspath(os.path.join(
+                    os.path.dirname(__file__), '..', 'templates', 'HDlogo.png')),
+                os.path.abspath(os.path.join(
+                    os.path.dirname(__file__), '..', 'templates', 'Union.png')),
+            ]
+            prepared['logo_path'] = None
+            for logo_src in logo_candidates:
+                if os.path.exists(logo_src):
+                    logo_dest = os.path.join(temp_dir, 'logo.png')
+                    shutil.copy2(logo_src, logo_dest)
+                    prepared['logo_path'] = 'logo.png'
+                    break
 
             rendered_tex = template.render(prepared)
 

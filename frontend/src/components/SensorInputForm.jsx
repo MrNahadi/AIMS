@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 import './SensorInputForm.css';
 
 // Base normal scenario (aligned with dataset statistics for Fault_Label=0)
@@ -87,9 +88,35 @@ const PRESET_SCENARIOS = {
 const SensorInputForm = ({ onPredictionReceived }) => {
     const [sensorValues, setSensorValues] = useState(BASE_NORMAL);
     const [loading, setLoading] = useState(false);
+    const [liveLoading, setLiveLoading] = useState(false);
     const [error, setError] = useState(null);
     const [currentScenarioIndex, setCurrentScenarioIndex] = useState({ normal: 0, minor: 0, critical: 0 });
     const [currentScenarioName, setCurrentScenarioName] = useState('Normal - Cruise');
+    const [liveSyncEnabled, setLiveSyncEnabled] = useState(false);
+    const [liveStatus, setLiveStatus] = useState('Waiting for live sensor data');
+    const [lastLiveUpdate, setLastLiveUpdate] = useState(null);
+
+    const runPrediction = async (values, { silent = false } = {}) => {
+        if (!silent) {
+            setLoading(true);
+        }
+
+        try {
+            const response = await axios.post(`${API_BASE_URL}/predict`, values);
+            if (onPredictionReceived) {
+                onPredictionReceived(response.data, values);
+            }
+            return true;
+        } catch (err) {
+            setError(err.response?.data?.detail || 'Unable to connect to prediction service. Please try again.');
+            console.error('Prediction error:', err);
+            return false;
+        } finally {
+            if (!silent) {
+                setLoading(false);
+            }
+        }
+    };
 
     const handleInputChange = (field, value) => {
         setSensorValues(prev => ({
@@ -97,6 +124,8 @@ const SensorInputForm = ({ onPredictionReceived }) => {
             [field]: parseFloat(value) || 0
         }));
         setCurrentScenarioName('Custom');
+        setLiveSyncEnabled(false);
+        setLiveStatus('Live sync paused');
     };
 
     const loadScenario = (category) => {
@@ -113,21 +142,56 @@ const SensorInputForm = ({ onPredictionReceived }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
         setError(null);
+        await runPrediction(sensorValues);
+    };
+
+    const fetchLatestSensorData = async ({ silent = false } = {}) => {
+        if (!silent) {
+            setLiveLoading(true);
+        }
 
         try {
-            const response = await axios.post('http://localhost:8000/predict', sensorValues);
-            if (onPredictionReceived) {
-                onPredictionReceived(response.data, sensorValues);
+            const response = await axios.get(`${API_BASE_URL}/sensor-latest`);
+            const latestValues = response.data.sensor_data;
+
+            setSensorValues(latestValues);
+            setCurrentScenarioName('ESP32 Live');
+            setLastLiveUpdate(response.data.received_at);
+            setLiveStatus(`Live data received from ${response.data.source.toUpperCase()}`);
+            setError(null);
+
+            const predictionSucceeded = await runPrediction(latestValues, { silent: true });
+            if (predictionSucceeded) {
+                setLiveStatus(`Live data received from ${response.data.source.toUpperCase()} and analyzed`);
             }
         } catch (err) {
-            setError(err.response?.data?.detail || 'Unable to connect to prediction service. Please try again.');
-            console.error('Prediction error:', err);
+            const detail = err.response?.data?.detail;
+            if (!silent) {
+                setError(detail || 'Unable to fetch live sensor data. Please try again.');
+            }
+            if (detail) {
+                setLiveStatus(detail);
+            }
         } finally {
-            setLoading(false);
+            if (!silent) {
+                setLiveLoading(false);
+            }
         }
     };
+
+    useEffect(() => {
+        if (!liveSyncEnabled) {
+            return undefined;
+        }
+
+        fetchLatestSensorData({ silent: true });
+        const intervalId = window.setInterval(() => {
+            fetchLatestSensorData({ silent: true });
+        }, 2000);
+
+        return () => window.clearInterval(intervalId);
+    }, [liveSyncEnabled]);
 
     const sensorFields = [
         { name: 'Shaft_RPM', label: 'Shaft RPM', unit: 'rpm' },
@@ -158,6 +222,38 @@ const SensorInputForm = ({ onPredictionReceived }) => {
                 <div className="current-scenario">
                     <span className="scenario-label">Current Scenario:</span>
                     <span className="scenario-name">{currentScenarioName}</span>
+                </div>
+
+                <div className="live-data-panel">
+                    <div className="live-data-header">
+                        <span className="live-data-title">Live Sensor Feed</span>
+                        <label className="live-sync-toggle">
+                            <input
+                                type="checkbox"
+                                checked={liveSyncEnabled}
+                                onChange={(e) => {
+                                    const enabled = e.target.checked;
+                                    setLiveSyncEnabled(enabled);
+                                    setLiveStatus(enabled ? 'Polling latest ESP32 reading' : 'Live sync paused');
+                                }}
+                            />
+                            <span>Auto-sync</span>
+                        </label>
+                    </div>
+
+                    <div className="live-data-meta">
+                        <span>{liveStatus}</span>
+                        <span>{lastLiveUpdate ? new Date(lastLiveUpdate).toLocaleTimeString() : 'No live sample yet'}</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => fetchLatestSensorData()}
+                        className="live-fetch-btn"
+                        disabled={liveLoading}
+                    >
+                        {liveLoading ? 'Fetching Live Data…' : 'Load Live Data'}
+                    </button>
                 </div>
 
                 <div className="preset-buttons">

@@ -11,7 +11,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from backend.models.request import SensorInput, RecommendationRequest, ReportRequest
-from backend.models.response import PredictionResponse
+from backend.models.response import (
+    LatestSensorResponse,
+    PredictionResponse,
+    SensorIngestResponse,
+)
 from backend.services.predictor import predict_fault
 from backend.services.gemini_service import gemini_service
 from backend.services.report_service import report_service
@@ -43,6 +47,10 @@ async def lifespan(app: FastAPI):
         app.state.model = None
         app.state.preprocessor = None
         app.state.shap_explainer = None
+
+    app.state.latest_sensor_reading = None
+    app.state.latest_sensor_received_at = None
+    app.state.latest_sensor_source = "esp32"
     
     yield
     
@@ -86,6 +94,36 @@ async def root():
         "message": "AIMS API is running",
         "version": "1.0",
         "status": "healthy"
+    }
+
+
+@app.post("/sensor-ingest", response_model=SensorIngestResponse)
+async def ingest_sensor_data(sensor_input: SensorInput):
+    """Store the latest sensor reading sent by an external device such as an ESP32."""
+    received_at = datetime.utcnow()
+    app.state.latest_sensor_reading = sensor_input
+    app.state.latest_sensor_received_at = received_at
+    app.state.latest_sensor_source = "esp32"
+
+    return {
+        "status": "accepted",
+        "received_at": received_at,
+    }
+
+
+@app.get("/sensor-latest", response_model=LatestSensorResponse)
+async def get_latest_sensor_data():
+    """Return the most recent sensor reading received from an external device."""
+    if app.state.latest_sensor_reading is None or app.state.latest_sensor_received_at is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No live sensor data available yet."
+        )
+
+    return {
+        "sensor_data": app.state.latest_sensor_reading,
+        "received_at": app.state.latest_sensor_received_at,
+        "source": app.state.latest_sensor_source,
     }
 
 

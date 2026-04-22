@@ -1,12 +1,14 @@
+import '@testing-library/jest-dom/vitest';
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { vi } from 'vitest';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import axios from 'axios';
 import SensorInputForm from '../SensorInputForm';
 
 // Mock axios
 vi.mock('axios', () => ({
     default: {
+        get: vi.fn(),
         post: vi.fn()
     }
 }));
@@ -16,6 +18,10 @@ describe('SensorInputForm', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+    });
+
+    afterEach(() => {
+        cleanup();
     });
 
     test('renders 18 input fields', () => {
@@ -45,15 +51,15 @@ describe('SensorInputForm', () => {
     test('preset buttons exist (Normal, Minor, Critical)', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        expect(screen.getByText(/Normal Operation/i)).toBeInTheDocument();
-        expect(screen.getByText(/Minor Fault/i)).toBeInTheDocument();
-        expect(screen.getByText(/Critical Fault/i)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Normal Operation/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Minor Fault/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Critical Fault/i })).toBeInTheDocument();
     });
 
     test('loadScenario updates input values for Normal scenario', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const normalButton = screen.getByText(/Normal Operation/i);
+        const normalButton = screen.getByRole('button', { name: /Normal Operation/i });
         fireEvent.click(normalButton);
 
         // Verify some key values from NORMAL_SCENARIO
@@ -66,7 +72,7 @@ describe('SensorInputForm', () => {
     test('loadScenario updates input values for Minor Fault scenario', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const minorButton = screen.getByText(/Minor Fault/i);
+        const minorButton = screen.getByRole('button', { name: /Minor Fault/i });
         fireEvent.click(minorButton);
 
         // Clicking once loads Index 1 ("Cooling System Issue")
@@ -78,7 +84,7 @@ describe('SensorInputForm', () => {
     test('loadScenario updates input values for Critical Fault scenario', () => {
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const criticalButton = screen.getByText(/Critical Fault/i);
+        const criticalButton = screen.getByRole('button', { name: /Critical Fault/i });
         fireEvent.click(criticalButton);
 
         // Clicking once loads Index 1 ("Vibration Anomaly")
@@ -99,7 +105,7 @@ describe('SensorInputForm', () => {
 
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const analyzeButton = screen.getByText(/Analyze/i);
+        const analyzeButton = screen.getByRole('button', { name: /Analyze/i });
         fireEvent.click(analyzeButton);
 
         await waitFor(() => {
@@ -127,11 +133,80 @@ describe('SensorInputForm', () => {
 
         render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
 
-        const analyzeButton = screen.getByText(/Analyze/i);
+        const analyzeButton = screen.getByRole('button', { name: /Analyze/i });
         fireEvent.click(analyzeButton);
 
         await waitFor(() => {
             expect(screen.getByText(/API Error/i)).toBeInTheDocument();
         });
+    });
+
+    test('loads latest live sensor data into the form', async () => {
+        const predictionResponse = {
+            data: {
+                prediction_label: 'Cooling System Fault',
+                probabilities: { 'Cooling System Fault': 0.91 },
+                shap_values: { Oil_Temp: 0.4 }
+            }
+        };
+
+        axios.get.mockResolvedValue({
+            data: {
+                sensor_data: {
+                    Shaft_RPM: 1010,
+                    Engine_Load: 82,
+                    Fuel_Flow: 142,
+                    Air_Pressure: 1.4,
+                    Ambient_Temp: 31,
+                    Oil_Temp: 86,
+                    Oil_Pressure: 3.2,
+                    Vibration_X: 0.08,
+                    Vibration_Y: 0.07,
+                    Vibration_Z: 0.09,
+                    Cylinder1_Pressure: 148,
+                    Cylinder1_Exhaust_Temp: 430,
+                    Cylinder2_Pressure: 147,
+                    Cylinder2_Exhaust_Temp: 431,
+                    Cylinder3_Pressure: 149,
+                    Cylinder3_Exhaust_Temp: 429,
+                    Cylinder4_Pressure: 146,
+                    Cylinder4_Exhaust_Temp: 432
+                },
+                received_at: '2026-04-22T10:15:00Z',
+                source: 'esp32'
+            }
+        });
+        axios.post.mockResolvedValue(predictionResponse);
+
+        render(<SensorInputForm onPredictionReceived={mockOnPredictionReceived} />);
+
+        fireEvent.click(screen.getByRole('button', { name: /Load Live Data/i }));
+
+        await waitFor(() => {
+            expect(axios.get).toHaveBeenCalledWith('http://localhost:8000/sensor-latest');
+        });
+
+        await waitFor(() => {
+            expect(axios.post).toHaveBeenCalledWith(
+                'http://localhost:8000/predict',
+                expect.objectContaining({
+                    Shaft_RPM: 1010,
+                    Engine_Load: 82,
+                    Oil_Temp: 86
+                })
+            );
+        });
+
+        expect(screen.getByLabelText(/Shaft RPM/i)).toHaveValue(1010);
+        expect(screen.getByLabelText(/Engine Load/i)).toHaveValue(82);
+        expect(screen.getByText(/ESP32 Live/i)).toBeInTheDocument();
+        expect(screen.getByText(/Live data received from ESP32 and analyzed/i)).toBeInTheDocument();
+        expect(mockOnPredictionReceived).toHaveBeenCalledWith(
+            predictionResponse.data,
+            expect.objectContaining({
+                Shaft_RPM: 1010,
+                Engine_Load: 82
+            })
+        );
     });
 });

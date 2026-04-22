@@ -155,6 +155,42 @@ class TestHealthEndpoint:
         assert data["status"] == "healthy"
 
 
+class TestLiveSensorEndpoints:
+    """Test suite for live sensor ingestion and retrieval endpoints."""
+
+    def test_sensor_latest_returns_404_when_no_data_available(self, client):
+        """GET /sensor-latest should return 404 before any reading is ingested."""
+        app.state.latest_sensor_reading = None
+        app.state.latest_sensor_received_at = None
+        app.state.latest_sensor_source = "esp32"
+
+        response = client.get("/sensor-latest")
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "No live sensor data available yet."
+
+    def test_sensor_ingest_stores_latest_payload(self, client, valid_sensor_payload):
+        """POST /sensor-ingest should accept and persist the latest sensor reading."""
+        app.state.latest_sensor_reading = None
+        app.state.latest_sensor_received_at = None
+        app.state.latest_sensor_source = "esp32"
+
+        ingest_response = client.post("/sensor-ingest", json=valid_sensor_payload)
+
+        assert ingest_response.status_code == 200
+        ingest_data = ingest_response.json()
+        assert ingest_data["status"] == "accepted"
+        assert "received_at" in ingest_data
+
+        latest_response = client.get("/sensor-latest")
+
+        assert latest_response.status_code == 200
+        latest_data = latest_response.json()
+        assert latest_data["sensor_data"] == valid_sensor_payload
+        assert latest_data["source"] == "esp32"
+        assert latest_data["received_at"] == ingest_data["received_at"]
+
+
 class TestPredictEndpoint:
     """Test suite for /predict endpoint."""
     

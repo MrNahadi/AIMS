@@ -263,10 +263,38 @@ pkill -f "uvicorn backend.main:app" 2>/dev/null; pkill -f "react-scripts start" 
 
 ### Environment Configuration
 
-Create a `.env` file in the `backend/` directory with your Gemini API key:
+The project now supports env files for both backend and frontend configuration.
+
+Backend:
+
+1. Copy the example file:
 ```bash
-echo "GEMINI_API_KEY=your_api_key_here" > backend/.env
+cp backend/.env.example backend/.env
 ```
+
+2. Edit `backend/.env` and set your Gemini credentials:
+```env
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL_NAME=gemini-2.5-flash-lite
+```
+
+Frontend:
+
+1. Copy the example file:
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+2. Edit `frontend/.env` and set the backend base URL:
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Notes:
+
+- `GEMINI_API_KEY` is read by the backend from `backend/.env` or a project-root `.env`.
+- `VITE_API_BASE_URL` is read by the React app from `frontend/.env`.
+- If you are using the ESP32 on your LAN, `VITE_API_BASE_URL` can still remain `http://localhost:8000` as long as the browser is running on the same machine as the backend.
 
 ### Backend Setup
 

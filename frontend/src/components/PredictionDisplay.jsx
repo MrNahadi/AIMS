@@ -1,4 +1,5 @@
 import React from 'react';
+import { API_BASE_URL } from '../config';
 import './PredictionDisplay.css';
 
 const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapValues, recommendations, onViewDetails, hasShapValues }) => {
@@ -39,7 +40,7 @@ const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapV
         if (!predictionLabel || !sensorValues) return;
 
         try {
-            const response = await fetch('http://localhost:8000/report', {
+            const response = await fetch(`${API_BASE_URL}/report`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

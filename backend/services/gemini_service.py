@@ -1,17 +1,11 @@
-
-import os
 from google import genai
 from typing import Optional, List
-from dotenv import load_dotenv
 
-# Load environment variables from .env file
-load_dotenv()
-
-MODEL_NAME = 'gemini-2.5-flash-lite'
+from backend.config import GEMINI_API_KEY, GEMINI_MODEL_NAME
 
 class GeminiService:
     def __init__(self):
-        self.api_key = os.getenv("GEMINI_API_KEY")
+        self.api_key = GEMINI_API_KEY
         if self.api_key:
             self.client = genai.Client(api_key=self.api_key)
         else:
@@ -57,7 +51,7 @@ class GeminiService:
 
         try:
             response = self.client.models.generate_content(
-                model=MODEL_NAME,
+                model=GEMINI_MODEL_NAME,
                 contents=prompt,
             )
             return response.text

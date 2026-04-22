@@ -1,5 +1,9 @@
 """Response models for AIMS API."""
+from datetime import datetime
+
 from pydantic import BaseModel, Field
+
+from backend.models.request import SensorInput
 
 
 class PredictionResponse(BaseModel):
@@ -56,3 +60,16 @@ class PredictionResponse(BaseModel):
                 }
             }
         }
+
+
+class SensorIngestResponse(BaseModel):
+    """Acknowledgement response for external sensor ingestion."""
+    status: str = Field(..., description="Ingestion status")
+    received_at: datetime = Field(..., description="Timestamp when the reading was stored")
+
+
+class LatestSensorResponse(BaseModel):
+    """Latest sensor payload received from an external source."""
+    sensor_data: SensorInput = Field(..., description="Most recent sensor reading")
+    received_at: datetime = Field(..., description="Timestamp when the reading was stored")
+    source: str = Field(..., description="Origin of the latest sensor data")
