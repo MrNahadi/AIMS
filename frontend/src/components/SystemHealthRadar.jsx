@@ -34,7 +34,7 @@ const SystemHealthRadar = ({ sensorValues }) => {
                                         return `${150 + r * Math.cos(angle)},${150 + r * Math.sin(angle)}`;
                                     }).join(' ')}
                                     fill="none"
-                                    stroke="rgba(255,255,255,0.06)"
+                                    stroke="#e5e5e5"
                                     strokeWidth="1"
                                 />
                             ))}
@@ -47,7 +47,7 @@ const SystemHealthRadar = ({ sensorValues }) => {
                                         x1="150" y1="150"
                                         x2={150 + 120 * Math.cos(angle)}
                                         y2={150 + 120 * Math.sin(angle)}
-                                        stroke="rgba(255,255,255,0.04)"
+                                        stroke="#eeeeee"
                                         strokeWidth="1"
                                     />
                                 );
@@ -56,13 +56,13 @@ const SystemHealthRadar = ({ sensorValues }) => {
                             <line
                                 x1="150" y1="150"
                                 x2="150" y2="30"
-                                stroke="rgba(255,255,255,0.12)"
+                                stroke="#ea2817"
                                 strokeWidth="1.5"
                                 className="radar-sweep-line"
                             />
                             {/* Center dot */}
-                            <circle cx="150" cy="150" r="3" fill="rgba(255,255,255,0.15)" />
-                            <circle cx="150" cy="150" r="6" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                            <circle cx="150" cy="150" r="3" fill="#111111" />
+                            <circle cx="150" cy="150" r="6" fill="none" stroke="#d0d0d0" strokeWidth="1" />
                             {/* Axis labels */}
                             {['RPM', 'Load', 'Fuel', 'Oil', 'Vib', 'Temp'].map((label, i) => {
                                 const angle = (Math.PI / 3) * i - Math.PI / 2;
@@ -73,9 +73,9 @@ const SystemHealthRadar = ({ sensorValues }) => {
                                         y={150 + 138 * Math.sin(angle)}
                                         textAnchor="middle"
                                         dominantBaseline="middle"
-                                        fill="rgba(255,255,255,0.15)"
+                                        fill="#888888"
                                         fontSize="9"
-                                        fontFamily="IBM Plex Mono"
+                                        fontFamily="JetBrains Mono"
                                     >
                                         {label}
                                     </text>
@@ -157,27 +157,27 @@ const SystemHealthRadar = ({ sensorValues }) => {
                 </div>
             )}
 
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height={220}>
                 <RadarChart data={radarData}>
-                    <PolarGrid gridType="polygon" stroke="rgba(255,255,255,0.06)" />
-                    <PolarAngleAxis dataKey="parameter" tick={{ fontSize: 10, fill: '#8a8a8a', fontFamily: 'IBM Plex Mono' }} />
-                    <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 9, fill: '#525252' }} axisLine={false} />
+                    <PolarGrid gridType="polygon" stroke="#e5e5e5" />
+                    <PolarAngleAxis dataKey="parameter" tick={{ fontSize: 10, fill: '#888888', fontFamily: 'JetBrains Mono' }} />
+                    <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 9, fill: '#aaaaaa' }} axisLine={false} />
                     <Radar
                         name="Safe Range"
                         dataKey="safe"
-                        stroke="#525252"
-                        fill="#525252"
-                        fillOpacity={0.08}
+                        stroke="#e5e5e5"
+                        fill="#f0f0f0"
+                        fillOpacity={0.8}
                     />
                     <Radar
                         name="Current Values"
                         dataKey="current"
-                        stroke="#fafafa"
-                        fill="#fafafa"
-                        fillOpacity={0.15}
-                        dot={{ fill: '#fafafa', r: 3 }}
+                        stroke="#ea2817"
+                        fill="#ea2817"
+                        fillOpacity={0.2}
+                        dot={{ fill: '#ea2817', r: 3 }}
                     />
-                    <Legend wrapperStyle={{ fontFamily: 'IBM Plex Mono', fontSize: '10px' }} />
+                    <Legend wrapperStyle={{ fontFamily: 'JetBrains Mono', fontSize: '10px' }} />
                     <Tooltip
                         content={({ payload }) => {
                             if (payload && payload.length > 0) {

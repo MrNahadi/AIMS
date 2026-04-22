@@ -1,35 +1,34 @@
-/* === EXPLAINABILITY DISPLAY — SHAP VISUALIZATION === */
+/* === EXPLAINABILITY DISPLAY — Swiss Utilitarian === */
 .explainability-display {
     background: var(--bg-panel);
     padding: var(--spacing-xl);
-    border-radius: 8px;
-    border: 1px solid var(--border-light);
+    border-radius: 0;
+    border: 1px solid var(--border-medium);
+    box-shadow: none;
+    position: relative;
 }
 
 .explainability-display h2 {
     font-family: var(--font-display);
     margin-bottom: var(--spacing-lg);
-    color: var(--white);
-    font-size: 0.95rem;
+    color: var(--text-primary);
+    font-size: 1.15rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.02em;
     text-transform: uppercase;
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
+    border-bottom: 1px solid var(--border-medium);
+    padding-bottom: var(--spacing-sm);
 }
 
 .explainability-display h2::before {
-    content: '';
-    width: 3px;
-    height: 18px;
-    background: var(--white);
-    border-radius: 2px;
+    content: none;
 }
 
 .explainability-display .no-data {
-    color: var(--gray-400);
-    font-style: normal;
+    color: var(--text-tertiary);
     text-align: center;
     padding: var(--spacing-2xl) var(--spacing-lg);
     font-family: var(--font-mono);
@@ -42,8 +41,8 @@
     gap: var(--spacing-lg);
     margin-bottom: var(--spacing-lg);
     padding: var(--spacing-sm) var(--spacing-md);
-    background: var(--gray-850);
-    border-radius: 6px;
+    background: var(--bg-deep);
+    border-radius: 0;
     border: 1px solid var(--border-light);
 }
 
@@ -52,25 +51,26 @@
     align-items: center;
     gap: var(--spacing-sm);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: var(--gray-300);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
 }
 
 .legend-color {
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    border: 1px solid var(--border-medium);
 }
 
 .legend-color.positive {
-    background: var(--white);
+    background: var(--primary);
 }
 
 .legend-color.negative {
-    background: var(--gray-500);
+    background: var(--border-strong);
 }
 
 /* === SHAP CHART === */
@@ -93,18 +93,19 @@
 
 .feature-label {
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--gray-200);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
     text-align: right;
     padding-right: var(--spacing-sm);
+    text-transform: uppercase;
 }
 
 .value-label {
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--gray-300);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
     text-align: left;
     padding-left: var(--spacing-sm);
     font-variant-numeric: tabular-nums;
@@ -124,44 +125,21 @@
     display: flex;
     align-items: center;
     position: relative;
+    background: var(--bg-deep);
 }
 
 .bar-side.left {
     justify-content: flex-end;
-    padding-right: 2px;
 }
 
 .bar-side.right {
     justify-content: flex-start;
-    padding-left: 2px;
-}
-
-.bar-side.left::before {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 4px;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-.bar-side.right::before {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 4px;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
 }
 
 .center-line {
-    width: 1px;
+    width: 2px;
     height: 100%;
-    background-color: var(--gray-600);
+    background-color: var(--border-strong);
     z-index: 1;
 }
 
@@ -182,72 +160,65 @@
 .bar-fill {
     width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 0;
+    transition: all var(--transition-fast);
 }
 
 .bar.positive .bar-fill {
-    background: var(--white);
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+    background: var(--primary);
 }
 
 .bar.negative .bar-fill {
-    background: var(--gray-500);
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+    background: var(--border-strong);
 }
 
 /* === TOOLTIP === */
 .shap-tooltip {
-    background: var(--gray-900) !important;
-    border: 1px solid var(--border-medium) !important;
-    border-radius: 6px;
+    background: var(--bg-panel) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 0;
     padding: var(--spacing-sm) var(--spacing-md);
-    box-shadow: var(--shadow-elevated);
+    box-shadow: none;
 }
 
 .tooltip-feature {
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--white);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
 }
 
 .tooltip-value {
     margin: 3px 0 0 0;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--gray-300);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
 }
 
 /* === EXPLANATION === */
 .shap-explanation {
     margin-top: var(--spacing-lg);
     padding: var(--spacing-md) var(--spacing-lg);
-    background: var(--gray-850);
+    background: var(--bg-deep);
     border: 1px solid var(--border-light);
-    border-radius: 6px;
+    border-left: 4px solid var(--primary);
+    border-radius: 0;
 }
 
 .shap-explanation p {
     margin: 0;
-    font-size: 0.85rem;
-    color: var(--gray-300);
-    line-height: 1.65;
-    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    text-align: left;
+    font-family: var(--font-body);
 }
 
 .shap-explanation strong {
-    color: var(--white);
-    font-weight: 600;
-}
-
-/* === TABLET === */
-@media (max-width: 1024px) {
-    .explainability-display {
-        padding: var(--spacing-lg);
-    }
+    color: var(--text-primary);
+    font-weight: 700;
 }
 
 /* === MOBILE === */
@@ -255,11 +226,7 @@
     .explainability-display {
         padding: var(--spacing-md);
     }
-
-    .explainability-display h2 {
-        font-size: 0.8rem;
-    }
-
+    
     .shap-legend {
         flex-direction: column;
         gap: var(--spacing-sm);
@@ -268,13 +235,5 @@
     .bar-row {
         grid-template-columns: 100px 1fr 60px;
         gap: var(--spacing-sm);
-    }
-
-    .feature-label {
-        font-size: 0.75rem;
-    }
-
-    .value-label {
-        font-size: 0.75rem;
     }
 }

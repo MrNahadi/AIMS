@@ -7,19 +7,15 @@
         "axios": "^1.6.0",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
-        "react-scripts": "^5.0.1",
         "recharts": "^2.10.0"
     },
     "scripts": {
-        "start": "react-scripts start",
-        "build": "react-scripts build",
-        "test": "react-scripts test",
-        "eject": "react-scripts eject"
-    },
-    "eslintConfig": {
-        "extends": [
-            "react-app"
-        ]
+        "start": "vite --host 0.0.0.0 --port 3000",
+        "dev": "vite --host 0.0.0.0 --port 3000",
+        "build": "vite build",
+        "preview": "vite preview --host 0.0.0.0 --port 3000",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "browserslist": {
         "production": [
@@ -34,8 +30,12 @@
         ]
     },
     "devDependencies": {
+        "@vitejs/plugin-react": "^5.0.4",
         "@testing-library/jest-dom": "^6.9.1",
         "@testing-library/react": "^16.3.0",
-        "@testing-library/user-event": "^14.6.1"
+        "@testing-library/user-event": "^14.6.1",
+        "jsdom": "^27.0.1",
+        "vite": "^7.1.12",
+        "vitest": "^3.2.4"
     }
 }

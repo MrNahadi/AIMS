@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import { vi } from 'vitest';
 import PredictionDisplay from '../PredictionDisplay';
 
 describe('PredictionDisplay', () => {
@@ -107,11 +108,11 @@ describe('PredictionDisplay', () => {
     test('displays no data message when no probabilities provided', () => {
         render(<PredictionDisplay probabilities={null} predictionLabel={null} />);
 
-        expect(screen.getByText(/SYSTEM STANDBY/i)).toBeInTheDocument();
+        expect(screen.getByText(/STANDBY/i)).toBeInTheDocument();
     });
 
     test('shows View Details button only if hasShapValues is true', () => {
-        const onViewDetails = jest.fn();
+        const onViewDetails = vi.fn();
 
         const { rerender } = render(
             <PredictionDisplay

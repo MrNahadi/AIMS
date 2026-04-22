@@ -37,16 +37,13 @@ function App() {
                 <div className="header-brand">
                     <div className="header-logo-container">
                         <img
-                            src="/mahoraga-logo-orange.svg"
+                            src="/mahoraga-logo-black.svg"
                             alt="AIMS Logo"
                             className="header-logo"
                         />
                     </div>
                     <div className="header-title-block">
-                        <div className="header-title">
-                            AIMS <span>{'//'}</span> CMD
-                        </div>
-                        <div className="header-subtitle">Marine Engineering AI v2.0</div>
+                        <div className="header-title">AIMS</div>
                     </div>
                 </div>
 

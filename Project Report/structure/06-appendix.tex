@@ -1,0 +1,25 @@
+\chapter{Code Implementation}
+\label{app:code}
+
+\section{SMOTE Implementation}
+\label{sec:smote_code}
+
+The following Pseudo-code demonstrates the implementation of the SMOTE used to address class imbalance in the training dataset.
+
+\begin{lstlisting}[language=Python, caption=SMOTE Implementation with Detailed Comments]
+from imblearn.over_sampling import SMOTE
+
+# Initialize SMOTE with automatic balancing strategy
+# 'auto' means: balance all minority classes to match the majority class count
+# random_state=42 ensures reproducibility (same synthetic samples each run)
+smote = SMOTE(sampling_strategy='auto', random_state=42)
+# Apply SMOTE ONLY to training data to prevent data leakage
+# fit_resample() performs two operations:
+#   1. fit: Learns the structure of minority classes (finds neighbors)
+#   2. resample: Generates synthetic samples and returns balanced dataset
+X_train_resampled, y_train_resampled = smote.fit_resample(X_train, y_train)
+# After SMOTE:
+# - X_train_resampled: Training features with added synthetic minority samples
+# - y_train_resampled: Corresponding labels (now balanced across all classes)
+# - Test set (X_test, y_test) remains unchanged (no synthetic data in evaluation)
+\end{lstlisting}

@@ -1,0 +1,175 @@
+\documentclass{beamer}
+\usetheme{sintef}
+
+% Style Adjustments for Minimal B&W
+\usefonttheme[onlymath]{serif}
+
+% Metadata
+\title{Design and Simulation of an Explainable Machine Learning Model Using LightGBM for Predictive Maintenance of Marine Diesel Engines}
+
+\vspace{3cm}
+
+\subtitle{Explainable PdM for Marine Engines}
+
+\author{Nahadi Farid Muigu \and Mosonik Zadock Kiprono}
+\date{\today}
+
+% Background Image (Generated)
+\titlebackground*{assets/background}
+
+% Custom Logo setup is handled by the theme (assets/logo_RGB)
+
+% REQUIRED PACKAGES
+\usepackage{booktabs} % For \toprule, \midrule, \bottomrule
+
+% TIKZ STYLES (Minimal B&W)
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, thick, fill=white]
+\tikzstyle{process} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, thick, fill=white]
+\tikzstyle{decision} = [diamond, aspect=2, minimum width=3cm, minimum height=1cm, text centered, draw=black, thick, fill=white]
+\tikzstyle{arrow} = [thick,->,>=stealth, draw=black]
+
+\begin{document}
+\maketitle
+
+% Introduction Frame
+\begin{frame}{Introduction}
+\framesubtitle{Project Overview}
+\begin{itemize}
+    \item \textbf{Background}: Shift from corrective to predictive maintenance (PdM) in the maritime industry.
+    \item \textbf{Problem}: "Black box" nature of advanced AI models limits trust and adoptability by marine engineers.
+    \item \textbf{Solution}: An Explainable AI (XAI) system using LightGBM and SHAP.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Specific Objectives}
+\begin{enumerate}
+    \item Design and simulate a marine diesel engine operational dataset (Healthy vs. 7 Fault Classes).
+    \item Develop a LightGBM classification model for fault detection.
+    \item Integrate SHAP (SHapley Additive exPlanations) for local and global interpretability.
+    \item Deploy a real-time predictive maintenance dashboard.
+\end{enumerate}
+\end{frame}
+
+% Literature Review
+\section{Literature Review}
+
+\begin{frame}{Literature Review}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+    \textbf{PdM Evolution}
+    \begin{itemize}
+        \item RUL estimation (RNN/LSTM) $\rightarrow$ Fault Diagnosis (RF/GBDT).
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    \textbf{Identified Gaps}
+    \begin{itemize}
+        \item Lack of interpretability in deep learning models.
+        \item Scarcity of open-source marine-specific datasets.
+    \end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+    \begin{colorblock}[white]{maincolor}{Key Technologies}
+    \textbf{LightGBM}: Fast gradient boosting with GOSS.
+    
+    \textbf{SHAP}: Game-theoretic consistency for model explanations.
+    \end{colorblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Methodology
+\section{Methodology}
+
+\begin{frame}{Methodology Overview}
+    \begin{center}
+    \resizebox{0.9\textwidth}{!}{
+    \begin{tikzpicture}[node distance=2cm]
+        \node (start) [startstop] {Data Loading};
+        \node (pro) [process, below of=start] {Preprocessing};
+        \node (model) [process, below of=pro] {LightGBM Training};
+        \node (dash) [process, right of=model, xshift=5cm] {Dashboard};
+        \node (xai) [process, above of=dash] {SHAP Analysis};
+
+        \draw [arrow] (start) -- (pro);
+        \draw [arrow] (pro) -- (model);
+        \draw [arrow] (model) -- (dash);
+        \draw [arrow] (dash) -- (xai);
+    \end{tikzpicture}
+    }
+    \end{center}
+\end{frame}
+
+\begin{frame}{Dataset \& Features}
+    \textbf{Synthetic Dataset}: 10,000 samples (4-cylinder marine diesel engine).
+    \vspace{0.5cm}
+    \begin{columns}
+        \column{0.5\textwidth}
+        \textbf{Inputs (Sensors)}
+        \begin{itemize}
+            \item Cylinder Pressure ($P_{cyl}$)
+            \item Exhaust Temp ($T_{exh}$)
+            \item Vibration ($Vib_{x,y,z}$)
+            \item Oil Pressure ($P_{oil}$)
+        \end{itemize}
+        \column{0.5\textwidth}
+        \textbf{Fault Classes ($C_0 - C_7$)}
+        \begin{itemize}
+            \item Normal Operation
+            \item Fuel Injection Fault
+            \item Cooling System Fault
+            \item Bearing Wear
+            \item ... (8 classes total)
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% Results
+\section{Results}
+
+\begin{frame}{Model Performance}
+    \framesubtitle{Macro F1-Score: 0.80}
+    \begin{table}
+        \centering
+        \begin{tabular}{lcc}
+            \toprule
+            \textbf{Fault Class} & \textbf{Precision} & \textbf{Recall} \\
+            \midrule
+            Bearing Wear ($C_4$) & 1.00 & 1.00 \\
+            Cooling Fault ($C_2$) & 0.95 & 0.92 \\
+            Fuel Injection ($C_1$) & 0.35 & 0.28 \\
+            \bottomrule
+        \end{tabular}
+        \caption{Performance variability: Excellent on mechanical faults, challenging on thermodynamic faults.}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Explainability (SHAP)}
+    \begin{block}{Local Interpretation}
+        For a specific "Cooling Fault" prediction:\\
+        SHAP identified \textbf{$T_{exh}$ (Legacy High)} as the primary contributor (+0.45 importance).
+    \end{block}
+    \vspace{0.5cm}
+    \emph{This helps engineers trust the diagnosis by linking it to physics.}
+\end{frame}
+
+% Conclusion
+\section{Conclusion}
+
+\begin{frame}{Conclusion}
+    \begin{itemize}
+        \item \textbf{Achievement}: Successfully demonstrated an Explainable PdM system.
+        \item \textbf{Value}: LightGBM + SHAP provides necessary transparency.
+        \item \textbf{Deployment}: Real-time inference ($<$2ms) feasible for vessels.
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    \textbf{Future Work}:
+    \begin{itemize}
+        \item Improve thermodynamic fault detection (Ensemble methods).
+        \item Validate with real-world sensor data.
+    \end{itemize}
+\end{frame}
+
+\backmatter
+\end{document}

@@ -94,7 +94,7 @@ The application will open at `http://localhost:3000`.
 npm test
 ```
 
-Test suites (using React Testing Library + Jest):
+Test suites (using React Testing Library + Vitest):
 
 | Test File                               | Coverage                            |
 | --------------------------------------- | ----------------------------------- |
@@ -110,7 +110,8 @@ Test suites (using React Testing Library + Jest):
 | `react` / `react-dom`     | UI framework                   |
 | `axios`                    | HTTP client for API calls      |
 | `recharts`                 | Chart components (radar, bars) |
-| `react-scripts`            | Build toolchain (CRA)          |
+| `vite`                     | Dev server and production build |
+| `vitest`                   | Test runner                    |
 | `@testing-library/react`   | Component testing utilities    |
 | `@testing-library/jest-dom`| DOM assertion matchers         |
 
@@ -120,4 +121,4 @@ Test suites (using React Testing Library + Jest):
 npm run build
 ```
 
-Produces an optimized production build in `build/`.
+Produces an optimized production build in `dist/`.

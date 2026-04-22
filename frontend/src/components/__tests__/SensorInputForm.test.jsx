@@ -1,20 +1,21 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
+import axios from 'axios';
 import SensorInputForm from '../SensorInputForm';
 
 // Mock axios
-jest.mock('axios', () => ({
-    post: jest.fn()
+vi.mock('axios', () => ({
+    default: {
+        post: vi.fn()
+    }
 }));
 
-// Get the mocked axios
-const axios = require('axios');
-
 describe('SensorInputForm', () => {
-    const mockOnPredictionReceived = jest.fn();
+    const mockOnPredictionReceived = vi.fn();
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     test('renders 18 input fields', () => {

@@ -92,7 +92,7 @@ const MaintenanceRecommendations = ({ predictionLabel, sensorData, shapValues, o
 
                 // Parse the response into a list
                 const items = text.split('\n')
-                    .map(line => line.replace(/^[\*\-•]\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim())
+                    .map(line => line.replace(/^[-*•]\s*/, '').replace(/^\d+[.)]\s*/, '').trim())
                     .filter(line => line.length > 0);
 
                 if (items.length > 0) {
@@ -112,7 +112,7 @@ const MaintenanceRecommendations = ({ predictionLabel, sensorData, shapValues, o
         };
 
         fetchRecommendations();
-    }, [geminiRequested, predictionLabel, sensorData, shapValues]);
+    }, [geminiRequested, onRecommendationsReceived, predictionLabel, sensorData, shapValues]);
 
     if (!predictionLabel) {
         return (

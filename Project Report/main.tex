@@ -1,7 +1,7 @@
 \documentclass[12pt, a4paper]{report}
 
 % ==============================================================================
-% UPRO THESIS TEMPLATE - MAIN FILE
+% UPRO Project Report TEMPLATE - MAIN FILE
 % ==============================================================================
 
 % Recommended Packages
@@ -17,7 +17,12 @@
 \usepackage{booktabs}       % For professional table formatting
 \usepackage{xcolor}         % For code highlighting
 \usepackage{tikz}           % For flowcharts
+\usepackage{float}
+% \usepackage{fancyhdr}
+
+
 \usetikzlibrary{shapes.geometric, arrows, positioning}
+
 
 % TikZ Styles - Mermaid-like Theme
 \tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=blue!60!black, fill=blue!5, thick]
@@ -41,10 +46,10 @@
 
 % Page Layout Settings (UPRO Standard)
 \geometry{
-    top=2.5cm,
+    top=2cm,
     bottom=2.5cm,
-    left=3.5cm, % Binding margin
-    right=2.5cm
+    left=1in, % Binding margin
+    right=1in
 }
 \onehalfspacing % Standard 1.5 line spacing
 
@@ -53,7 +58,7 @@
     colorlinks=true,
     linkcolor=black,
     filecolor=magenta,      
-    urlcolor=blue,
+    urlcolor=black,
     citecolor=black
 }
 
@@ -79,34 +84,47 @@
 
 \vspace*{1cm}
 
-\textbf{JOMO KENYATTA UNIVERSITY OF AGRICULTURE AND TECHNOLOGY}\\[0.5cm]
+\textbf{JOMO KENYATTA UNIVERSITY}\\ 
+\textbf{OF}\\ 
+\textbf{AGRICULTURE AND TECHNOLOGY}\\
+
+\vspace{0.5cm}
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.3\textwidth]{./media/JKUAT-LOGO.png}
+  \includegraphics[width=0.2\textwidth]{./media/HDlogo.png}
 \end{figure}
 
 \vspace{0.5cm}
 
-\textbf {School of Mechanical Manufacturing and Materials Engineering}\\
-\textbf{Department of Marine Engineering Maritime Operations}\\
-\textbf{Bachelor of Science in Marine Engineering}\\
-\textbf{Design and Simulation of an Explainable AI-based Predictive Maintenance System for Marine Diesel Engines}\\
+SCHOOL OF MECHANICAL MANUFACTURING AND MATERIALS ENGINEERING\\
+DEPARTMENT OF MARINE ENGINEERING AND MARITIME OPERATIONS\\
+BACHELOR OF SCIENCE IN MARINE ENGINEERING\\ [1cm]
 
-\textbf{By:}
+\begin{table}[htbp]
+\centering 
+\textbf{PROJECT TITLE:}\\[0.5cm]
+DESIGN AND SIMULATION OF AN EXPLAINABLE MACHINE LEARNING MODEL USING LIGHTGBM FOR PREDICTIVE MAINTENANCE OF MARINE DIESEL ENGINES\\[0.5cm]
 
-MOSONIK Zadock Kiprono : ENM241-0139/2021  \\
-NAHADI Farid Muigu  : ENM241-0143/2021  \\
+\begin{tabular}{@{} p{5cm} p{10cm}@{}}
+\addlinespace 
+\toprule
+\textbf{PROJECT CODE:} & MR-PRO-25-02\\
+\midrule
+\addlinespace
+\textbf{PRESENTED BY:} & \textbf{MOSONIK} ZADOCK KIPRONO\\ & ENM241-0139/2021  \\[0.3cm]
+\midrule
+ & \textbf{NAHADI} FARID MUIGU:\\ & ENM241-0143/2021  \\[0.3cm]
+ \midrule
+\textbf{SUPERVISOR:}  & Dr. \textbf{ADENYA} CHRISTIAAN ADIKA \\
+\bottomrule 
+\end{tabular}
+\end{table}
 
+\vspace{0.3cm}
 
-\vspace{0.5cm}
-
-\textbf{SUPERVISOR}\\[0.3cm]
-Dr. CHRISTIAAN Adika Adenya
-
-\vspace{0.5cm}
-
-A Thesis Submitted In Partial Fulfillment For The Award Of The Degree Of Bachelor Of Science In Marine Engineering}
+}
+{\small \textit{This Project Report has been submitted in partial fulfilment for the award of the Degree of Bachelor of Science in Marine Engineering of Jomo Kenyatta University of Agriculture and Technology}}
 
 \end{center}
 \end{titlepage}
@@ -123,7 +141,7 @@ A Thesis Submitted In Partial Fulfillment For The Award Of The Degree Of Bachelo
 \section*{DECLARATION}
 \addcontentsline{toc}{section}{Declaration}
 
-We hereby declare that this thesis is our original work and has not been presented for a degree in any other university or for any other award.
+We hereby declare that this Project Report is our original work and has not been presented for a degree in any other university or for any other award.
 
 \vspace{1cm}
 \noindent
@@ -146,12 +164,12 @@ We hereby declare that this thesis is our original work and has not been present
 \textbf{Supervisor Declaration:} \\
 
 \noindent
-This thesis has been submitted for examination with my approval as the University Supervisor.
+This Project Report has been submitted for examination with my approval as the University Supervisor.
 
 \vspace{1cm}
 
 \noindent
-\textbf{Name:} Dr. CHRISTIAAN Adika Adenya
+\textbf{Name:} Dr. ADENYA Christaan Adika 
 \vspace{1cm}
 
 \noindent
@@ -217,26 +235,25 @@ $z$ & Normalized feature value (Z-score) \\
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-Metric-driven maintenance strategies are evolving towards predictive approaches to enhance reliability and safety in the maritime industry. This thesis presents the design and simulation of an Explainable AI (XAI)-based predictive maintenance system for marine diesel engines. Using a synthetic dataset of 10,000 operational samples from a 4-cylinder engine, a Light Gradient Boosting Machine (LightGBM) model was developed to classify 8 distinct engine states, including cooling, lubrication, and turbocharger faults. The model achieved a Macro F1-Score of 0.80, demonstrating exceptional performance on mechanical faults (100\% F1 for Bearing Wear) while revealing challenges in detecting subtle thermodynamic anomalies (30\% F1 for Fuel Injection). To address the opacity of machine learning models, SHapley Additive exPlanations (SHAP) were integrated, enabling transparent root-cause analysis by quantifying the contribution of individual sensors to each diagnosis. A full-stack prototype, featuring a FastAPI backend and React.js dashboard, was deployed to demonstrate real-time inference capabilities ($<$2ms latency) suitable for edge computing on vessels. The findings indicate that while the system excels at detecting critical mechanical failures, future work should explore ensemble methods to improve thermodynamic fault classification.
-
+Marine diesel engines are the primary prime movers of global maritime trade, making their reliability critical for safety and operational efficiency. Metric-driven maintenance strategies in the maritime industry are evolving towards predictive approaches to reduce unexpected downtime and excessive maintenance costs. The core problem addressed by this study lies in the opacity and late-stage reactive nature of current static threshold-based alarm models, where a simple anomaly alert often triggers without offering actionable insight into the root mechanical or thermodynamic cause of failure. To resolve this, this project presents the design and simulation of an Explainable (XAI)-based Machine Learning predictive maintenance framework specifically tailored for 4-cylinder marine diesel engines. The methodology utilizes a high-fidelity synthetic dataset of 10,000 operational samples incorporating 18 sensors to train a robust Light Gradient Boosting Machine (LightGBM) model, classifying 8 distinct engine states. To address the fundamental "black-box" opacity of modern machine learning, SHapley Additive exPlanations (SHAP) game-theory values are integrated, enabling unambiguous, transparent root-cause analysis by attributing each diagnosis to specific sensor behavior. The significant results show that the model achieved a Macro F1-Score of 0.80, demonstrating perfect classification on critical mechanical faults (100\% F1 for Bearing Wear) due to distinct vibration signatures, while revealing inherent challenges in detecting overlapping thermodynamic anomalies (30\% F1 for Fuel Injection). Additionally, a full-stack edge-computing prototype (FastAPI backend and React.js dashboard) was deployed to validate real-time inference capabilities with under 2ms latency. In conclusion, the system excels as a safety-critical early warning platform for mechanical degradations, offering a highly interpretable decision-support tool for marine engineers. As a way forward, future maritime applications should combine this approach with temporal ensemble models, such as LSTMs, to better capture subtle, time-dependent thermodynamic drifts.
 \chapter*{Acknowledgements}
 \addcontentsline{toc}{chapter}{Acknowledgements}
 
-We would like to express our sincere gratitude to all those who contributed to the successful completion of this thesis.
+We would like to express our sincere gratitude to all those who contributed to the successful completion of this Project Report.
 
-First and foremost, we extend our deepest appreciation to our supervisor, \textbf{Dr. CHRISTIAAN Adika Adenya}, for his invaluable guidance, constructive feedback, and unwavering support throughout this research project. His expertise in marine engineering and commitment to academic excellence have been instrumental in shaping this work.
+First and foremost, we extend our deepest appreciation to our supervisor,\\
+ Dr. CHRISTIAAN Adika Adenya, for his invaluable guidance, constructive feedback, and unwavering support throughout this research project. His expertise in marine engineering and commitment to academic excellence have been instrumental in shaping this work.
 
 Our sincere thanks go to all the lecturers and staff members who have imparted knowledge and skills throughout our undergraduate studies, laying the foundation for this research endeavor.
 
 We acknowledge the open-source community for developing and maintaining the machine learning libraries (LightGBM, SHAP, Scikit-learn) and web development frameworks (FastAPI, React.js) that made this project possible.
 
-Finally, we thank the Almighty God for granting us the health, wisdom, and perseverance to complete this thesis.
+Finally, we thank the Almighty God for granting us the health, wisdom, and perseverance to complete this Project Report.
 
 \tableofcontents
 \listoffigures
 \listoftables
-\newpage
-
+\clearpage
 % ==============================================================================
 % MAIN CONTENT
 % ==============================================================================
@@ -260,6 +277,6 @@ Finally, we thank the Almighty God for granting us the health, wisdom, and perse
 % APPENDICES
 % ==============================================================================
 \appendix
-% \chapter{First Appendix}
+\input{structure/06-appendix}
 
 \end{document}

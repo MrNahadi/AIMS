@@ -1,0 +1,63 @@
+\chapter{Literature Review}
+\label{chap:literature_review}
+
+\section{Introduction}
+The global maritime industry is undergoing a paradigm shift towards digitalization, fundamentally transforming how machinery maintenance is approached. The marine diesel engine, serving as the critical beating heart of vessel propulsion and power generation, is at the forefront of this transition. This chapter provides an extensive, in-depth review of the current academic and industrial landscape regarding predictive maintenance (PdM) specifically tailored for marine diesel engines. It evaluates the evolution of maintenance strategies, unpacks the mechanics of various Machine Learning (ML) algorithms with accessible analogies for general engineers, examines the critical challenge of imbalanced data, and underscores why Explainable Artificial Intelligence (XAI) is now a non-negotiable requirement for maritime safety operations. Finally, it crystallizes the existing research gaps that this project aims to address.
+
+\section{The Evolution of Maritime Maintenance Strategies}
+Historically, marine engineering has relied heavily on reactive and preventive maintenance paradigms.
+\begin{enumerate}
+    \item \textbf{Reactive (Run-to-Failure):} In this approach, equipment is run until it breaks down. While this maximizes the lifespan of the specific part that ultimately fails, it often leads to catastrophic, cascading failures across other engine components, resulting in unpredictable, costly downtime at sea \cite{marine_engine_maintenance}.
+    \item \textbf{Preventive (Time-Based):} Driven by manufacturer guidelines and class society requirements, parts are replaced at fixed intervals (e.g., every 5,000 running hours). While vastly superior for safety, this method is highly inefficient. Many components are discarded while still possessing significant remaining useful life (RUL), needlessly inflating Operational Expenditure (OPEX).
+\end{enumerate}
+
+The modern answer to these inefficiencies is \textbf{Predictive Maintenance (PdM)}. PdM utilizes real-time sensor streams (temperatures, pressures, vibrations) to assess the actual, immediate health of the engine. Think of PdM as an electronic stethoscope constantly listening to the engine's "heartbeat." Instead of replacing a bearing simply because it reaches 5,000 hours, PdM replaces it only when data indicates anomalous wear is actively occurring. A 2021 case study by Johnson et al. \cite{ml_framework_cbm_2021} established a machine learning framework that demonstrated transitioning to condition-based maintenance could radically optimize maintenance scheduling. However, as noted in a 2024 survey on data-driven techniques, implementing such systems on operational vessels faces massive hurdles \cite{survey_datadriven_mde_2024}, primarily due to the harsh marine environment which degrades sensor fidelity and creates data transmission bottlenecks \cite{maritime_data_challenges}.
+
+\section{Analyzing Machine Learning for Fault Diagnosis}
+At the core of any PdM system sits a diagnostic algorithm. Over the past decade, researchers have hotly debated the most effective algorithms for marine applications.
+
+\subsection{Traditional Algorithms: SVMs and Random Forests}
+Support Vector Machines (SVM) draw mathematical "lines" (hyperplanes) to separate different fault classes based on sensor data. A study by Thompson and Williams \cite{svm_vs_rf_marine} found SVMs effective for simple binary questions (e.g., "Is the engine normal or broken?"). However, SVMs struggle computationally when confronted with high-dimensional data (e.g., trying to distinguish between 8 different specific fault types simultaneously using 18 sensors) \cite{svm_vs_rf_marine}.
+
+Random Forests (RF) take a different approach, building hundreds of simple decision trees (e.g., "Is temperature $>$ 100°C? If yes, go left..."). The final diagnosis is made by an "election" among all trees. RF models are very stable and resist "overfitting" (memorizing the training data without learning the underlying physical rules). However, RFs require significant computing power and memory, making them difficult to deploy on the constrained "edge computing" hardware found on ships \cite{pdm_diesel_gen_2025}.
+
+\subsection{The Gradient Boosting Paradigm: LightGBM}
+Introduced in 2017 \cite{ke2017lightgbm}, the Light Gradient Boosting Machine (LightGBM) has revolutionized tabular data classification. Instead of building hundreds of independent trees like an RF, Gradient Boosting builds trees \textit{sequentially}.
+\begin{itemize}
+    \item \textbf{The Analogy:} Imagine a team of marine surveyors trying to diagnose a complex engine issue. The first surveyor assesses the engine and writes a report. The second surveyor reads that report, sees where the first survivor made a mistake (the "residual error"), and focuses entirely on fixing that specific error. The third surveyor then corrects the second's mistakes, and so on. By the end, the team works together to create a highly accurate diagnosis.
+\end{itemize}
+
+LightGBM accelerates this process using a "leaf-wise" growth strategy. It aggressively targets the specific branches of a decision tree that yield the highest error reduction, rather than building the tree evenly level-by-level. This makes LightGBM incredibly fast training (10-20x faster than traditional boosting) and highly memory-efficient, which is perfectly suited for on-board vessel deployment.
+
+\section{The Critical Hurdle: Data Imbalance and SMOTE}
+A massive challenge in marine PdM literature is "class imbalance." In reality, a marine diesel engine operates normally for 95\% of its life. If an ML model is trained on this data, it can achieve 95\% accuracy simply by blindly guessing "Normal" every single time—completely failing its purpose of detecting the 5\% of critical faults.
+
+To counter this, advanced frameworks employ techniques like Synthetic Minority Over-sampling Technique (SMOTE). Rather than simply copying the rare fault data (which causes the model to memorize instead of learn), SMOTE mathematically interpolates between existing fault examples to generate novel, synthetic fault data. This forces the algorithm to learn the robust boundaries of a fault signature, ensuring rare but catastrophic anomalies like bearing wear are not ignored by the model's dominant normalcy bias.
+
+\section{Bridging the Trust Gap with Explainable AI (XAI)}
+A significant barrier to AI adoption in the maritime sector is the "black-box" nature of advanced algorithms. An ML model might predict a "Turbocharger Failure" with 99\% confidence, but it does not naturally explain \textit{why}. In a safety-critical environment at sea, a Chief Engineer cannot act on a "Check Engine" light without understanding the underlying physical justification \cite{survey_xpm_2024}. This necessity has given rise to Explainable Predictive Maintenance (XPM).
+
+\subsection{SHAP vs. LIME Explainability}
+Recent surveys highlight two dominant post-hoc explanation methods: LIME and SHAP \cite{shap_vs_lime_pdm}.
+\begin{enumerate}
+    \item \textbf{LIME (Local Interpretable Model-agnostic Explanations):} LIME simplifies the complex ML model locally around a single prediction to explain it. While fast, it can be mathematically unstable—two nearly identical engine readings might yield completely different explanations.
+    \item \textbf{SHAP (SHapley Additive exPlanations):} Grounded in cooperative game theory \cite{lundberg2017unified}, SHAP treats the ML prediction as the "payout" of a game, and the 18 sensors as the "players." It calculates exactly how much each player (sensor) contributed to the final payout (prediction). SHAP guarantees mathematical consistency; if "Exhaust Temperature" heavily drives a fault prediction, SHAP mathematically guarantees it will be given a high importance score.
+\end{enumerate}
+
+As demonstrated by Kim and Park's 2024 framework \cite{framework_lstm_xai_2024}, applying SHAP to main engines bridges the gap between data science and physical engineering. It translates a raw probability score into an actionable engineering insight (e.g., explicitly showing that a drop in scavenging air pressure is the primary driver behind a turbocharger alarm). Furthermore, recent 2024 literature highlights that moving these interpretable models to federated learning environments could allow entire shipping fleets to learn from each other's faults without sharing proprietary operational data \cite{survey_pdm_fl_2024}.
+
+\section{Research Gaps}
+Following an extensive review of the literature from 2021 to 2025, several critical research gaps remain unaddressed:
+\begin{enumerate}
+    \item \textbf{Lack of Integrated XAI for 4-Stroke Engines:} While XAI has been explored for massive 2-stroke slow-speed engines \cite{framework_lstm_xai_2024} or small auxiliary generators \cite{pdm_diesel_gen_2025}, there is a distinct lack of comprehensive XAI frameworks tailored for 4-cylinder, medium-speed marine diesel engines operating with a full suite of 18 thermodynamic and mechanical sensors.
+    \item \textbf{High Computational Overhead:} Many existing high-accuracy frameworks rely on computationally heavy Deep Learning architectures (like LSTMs or CNNs) that are difficult to deploy on legacy vessel hardware without massive upgrades.
+    \item \textbf{Omission of Class Imbalance Handling:} Numerous surveys highlight that many proposed models fail to properly address the severe class imbalance inherent in marine data, leading to models that perform well on paper but fail to detect minority faults in practice.
+\end{enumerate}
+
+This Project Report directly addresses these gaps by:
+\begin{itemize}
+    \item Utilizing the highly efficient, lightweight \textbf{LightGBM} algorithm, proving that high computational overhead is not a prerequisite for high diagnostic accuracy.
+    \item Emphasizing \textbf{SMOTE} as a foundational preprocessing step to ensure the model learns minority mechanical faults just as rigorously as normal operations.
+    \item Integrating \textbf{SHAP} specifically to map complex algorithmic predictions back to the fundamental thermodynamic and mechanical realities understood by marine engineers.
+\end{itemize}
+

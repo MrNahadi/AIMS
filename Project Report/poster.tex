@@ -1,0 +1,291 @@
+\documentclass[final]{beamer}
+
+% ==============================================================================
+% PACKAGES
+% ==============================================================================
+\usepackage[orientation=landscape,size=a0,scale=1.2]{beamerposter}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{ragged2e} % For justifying text
+\usepackage{caladea,carlito} % Fonts from Presentation
+
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+% ==============================================================================
+% THEME & COLORS (Presentation Style - Minimal B&W)
+% ==============================================================================
+% Define Colors
+\definecolor{maincolor}{RGB}{30,30,30}      % Dark Grey/Black
+\definecolor{sintefgrey}{RGB}{235,235,235}  % Warm Grey
+\definecolor{sintefred}{RGB}{190,60,55}     % Alert Color (Red)
+\definecolor{jkuatgreen}{RGB}{63,148,60}    % JKUAT Green
+
+  % Remove standard themes to apply custom minimalist style
+  \usecolortheme[named=maincolor]{structure}
+
+
+% Fonts
+\renewcommand{\familydefault}{\sfdefault}
+\usefonttheme{professionalfonts}
+
+% Customizing blocks to match Presentation theme
+\setbeamercolor{block title}{bg=maincolor,fg=white}
+\setbeamercolor{block body}{bg=sintefgrey,fg=black}
+\setbeamercolor{alerted text}{fg=sintefred}
+\setbeamercolor{itemize item}{fg=jkuatgreen}        % Green bullets
+\setbeamercolor{itemize subitem}{fg=jkuatgreen}     % Green sub-bullets
+\setbeamercolor{enumerate item}{fg=maincolor}
+
+% Headline & Footline
+\setbeamercolor{headline}{bg=maincolor,fg=white}
+\setbeamercolor{footline}{bg=maincolor,fg=white}
+
+% ==============================================================================
+% TIKZ STYLES (Minimal B&W from Presentation)
+% ==============================================================================
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, thick, fill=white, font=\normalsize]
+\tikzstyle{process} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, thick, fill=white, font=\normalsize]
+\tikzstyle{decision} = [diamond, aspect=2, minimum width=3cm, minimum height=1cm, text centered, draw=black, thick, fill=white, font=\normalsize]
+\tikzstyle{arrow} = [thick,->,>=stealth, draw=black]
+
+
+% ==============================================================================
+% METADATA
+% ==============================================================================
+\title{\Huge Design and Simulation of an Explainable AI-Based Predictive Maintenance System for Marine Diesel Engines - MR-PRO-25-02}
+\author{\large Nahadi Farid Muigu (ENM241-0143/2021) \and Mosonik Zadock Kiprono (ENM241-0139/2021)  \and Supervisor: Dr Christiaan Adika Adenya}
+\institute{\large Department of Marine Engineering and Maritime Operations, Jomo Kenyatta University of Agriculture and Technology}
+\date{\today}
+
+
+% ==============================================================================
+% DOCUMENT CONTENT
+% ==============================================================================
+\begin{document}
+\begin{frame}[t]
+
+  % HEADER ---------------------------------------------------------------------
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0.4cm]{headline}
+    \begin{columns}
+      \begin{column}{0.15\paperwidth}
+        \centering
+        \includegraphics[height=5cm]{media/JKUAT-LOGO.png}
+      \end{column}
+      \begin{column}{0.70\paperwidth}
+        \centering
+        \usebeamerfont{title}\inserttitle\\[0.2cm]
+        \usebeamerfont{author}{\Large \insertauthor}\\[0.1cm]
+        \usebeamerfont{institute}{\large \insertinstitute}
+      \end{column} 
+      \begin{column}{0.15\paperwidth}
+        % Optional: QR Code or another logo could go here
+        \includegraphics[height=5cm]{images/Github_repo-1024.png}
+      \end{column}
+    \end{columns}
+  \end{beamercolorbox}
+
+  \vspace{0.1cm}
+
+  % ABSTRACT -------------------------------------------------------------------
+  \begin{beamercolorbox}[wd=0.96\paperwidth,sep=0.3cm,center]{block body}
+    \begin{block}{Abstract}
+      \justify
+      This project presents an XAI-based predictive maintenance framework for marine diesel engines. A 10,000-sample synthetic dataset (18 sensors) trained a LightGBM model to classify 8 engine states, with SHAP values providing transparent root-cause diagnostics. The model achieved a Macro F1-Score of 0.80 with perfect classification on critical mechanical faults (100\% F1 for Bearing Wear). A full-stack prototype (FastAPI + React.js) validated real-time inference at under 2ms latency.
+    \end{block}
+  \end{beamercolorbox}
+
+  \vspace{0.1cm}
+
+  % CONTENT COLUMNS ------------------------------------------------------------
+  \begin{columns}[t]
+    
+    % COLUMN 1: INTRO & METHODOLOGY --------------------------------------------
+    \begin{column}{0.32\paperwidth}
+      
+      \begin{block}{1. Introduction}
+        \justify
+        Marine diesel engines are critical to global trade, yet traditional maintenance (corrective/preventive) is inefficient. 
+        \begin{itemize}
+            \item \textbf{Problem:} Current alarm systems suffer from high false positive rates and lack root cause analysis.
+            \item \textbf{Objective:} Develop an \textbf{Explainable Predictive Maintenance (XPM)} system using \textbf{LightGBM} and \textbf{SHAP} to predict faults and provide transparent diagnostics.
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.3cm}
+
+      \begin{block}{2. Methodology}
+        \justify
+        The system follows a data science lifecycle tailored for marine engineering, utilizing a 10,000-sample synthetic dataset (18 parameters) simulating a 4-cylinder engine.
+        
+        \vspace{0.2cm}
+        \textbf{Workflow:}
+        \begin{figure}
+            \centering
+            \begin{tikzpicture}[node distance=1.5cm, auto]
+                \node (start) [startstop] {Data Acquisition};
+                \node (pro1) [process, below=of start] {Preprocessing \& SMOTE};
+                \node (pro3) [process, below=of pro1] {LightGBM Training};
+                \node (xai) [process, below=of pro3] {SHAP Explainability};
+                \node (end) [startstop, below=of xai] {Dashboard};
+
+                \draw [arrow] (start) -- (pro1);
+                \draw [arrow] (pro1) -- (pro3);
+                \draw [arrow] (pro3) -- (xai);
+                \draw [arrow] (xai) -- (end);
+            \end{tikzpicture}
+            \caption{XPM Workflow}
+        \end{figure}
+
+      \end{block}
+      
+      \vspace{0.3cm}
+      
+      \begin{block}{3. Explainability (SHAP)}
+        \justify
+        \textbf{SHAP (SHapley Additive exPlanations)} assigns each sensor a contribution value $\phi_i$ towards the prediction, based on cooperative game theory.
+        \[
+            \phi_i(f, x) = \sum_{z' \subseteq x'} \frac{|z'|! (M - |z'| - 1)!}{M!} [f_x(z') - f_x(z' \setminus i)]
+        \]
+        It converts ``Black Box'' predictions into interpretable insights (e.g., ``High Oil Temp caused the Fault prediction'').
+      \end{block}
+
+      \vspace{0.3cm}
+
+      \begin{block}{Dataset Overview}
+        \justify
+        The synthetic dataset simulates a medium-speed 4-stroke marine diesel engine (800--1200 RPM) with 18 monitored parameters across 8 operating states:
+        \begin{table}
+          \centering
+          \begin{tabular}{ll}
+          \toprule
+          \textbf{Category} & \textbf{Parameters} \\ \midrule
+          Combustion & Exhaust Temp, Cyl. Pressure \\
+          Mechanical & Vibration X, Y, Z (3-axis) \\
+          Lubrication & Oil Pressure, Oil Temperature \\
+          Air System & Air Pressure, Turbo Speed \\
+          Performance & RPM, Fuel Rate, Power Output \\
+          Cooling & Coolant Temp, Coolant Flow \\ \bottomrule
+          \end{tabular}
+          \caption{Sensor Parameter Categories}
+        \end{table}
+      \end{block}
+
+    \end{column}
+
+
+    % COLUMN 2: RESULTS --------------------------------------------------------
+    \begin{column}{0.32\paperwidth}
+
+      \begin{block}{4. Results: Model Performance}
+        \justify
+        The LightGBM model achieved a \textbf{Macro F1-Score of 0.80}, excelling in mechanical faults.
+        
+        \begin{table}
+          \centering
+          \normalsize
+          \begin{tabular}{lccc}
+          \toprule
+          \textbf{Fault Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\ \midrule
+          Bearing Wear ($C_4$) & 1.00 & 1.00 & \textbf{1.00} \\
+          Vibration Anomaly & 0.99 & 1.00 & \textbf{0.99} \\
+          Normal Operation & 0.87 & 0.97 & 0.92 \\
+          Fuel Injection ($C_1$) & 0.57 & 0.21 & 0.30 \\ \bottomrule
+          \end{tabular}
+          \caption{Performance Metrics}
+        \end{table}
+
+        \vspace{0.3cm}
+
+        \begin{figure}
+            \includegraphics[width=0.6\linewidth]{images/confusion_matrix.png}
+            \caption{Confusion Matrix: High accuracy for mechanical faults.}
+        \end{figure}
+      \end{block}
+
+      \vspace{0.3cm}
+
+      \begin{block}{5. Feature Importance}
+      \justify
+      SHAP analysis reveals distinct signatures for different faults:
+      \begin{itemize}
+          \item \textbf{Bearing Wear:} Driven by \textbf{Vibration Z} (Axial).
+          \item \textbf{Turbocharger Fault:} Driven by low \textbf{Air Pressure}.
+          \item \textbf{Lubrication Fault:} Driven by \textbf{Oil Pressure} \& Temp.
+      \end{itemize}
+      
+      \begin{figure}
+          \includegraphics[width=0.85\linewidth]{images/shap_beeswarm.png}
+          \caption{SHAP Summary Plot showing top contributing features.}
+      \end{figure}
+      \end{block}
+
+    \end{column}
+
+
+    % COLUMN 3: DEPLOYMENT & CONCLUSION ----------------------------------------
+    \begin{column}{0.32\paperwidth}
+
+        \begin{block}{6. Deployment: Dashboard}
+            \justify
+            A full-stack prototype (FastAPI + React) was deployed for real-time edge inference ($<2$ms latency).
+            
+            \begin{figure}
+                \includegraphics[width=0.85\linewidth]{images/dashboard_screenshot.png}
+                \caption{Real-Time Dashboard with SHAP explanations.}
+            \end{figure}
+        \end{block}
+
+        \vspace{0.3cm}
+
+        \begin{block}{7. Discussion}
+            \justify
+            \begin{itemize}
+                \item \textbf{Success:} Near-perfect detection of safety-critical mechanical faults (Bearing Wear).
+                \item \textbf{Challenge:} Thermodynamic faults (Injection) are subtle and overlap with normal load variations.
+                \item \textbf{Explainability:} SHAP plots build trust by letting engineers verify \textit{why} a fault was flagged.
+            \end{itemize}
+        \end{block}
+
+        \vspace{0.3cm}
+
+        \begin{block}{8. Conclusion}
+            \justify
+            The XPM system successfully demonstrates that AI can enhance marine safety. By combining LightGBM's accuracy with SHAP's transparency, the gap between advanced algorithms and practical engineering adoption is bridged.
+            
+            \textbf{Future Work:}
+            \begin{itemize}
+                \item Implement \textbf{LSTM/RNNs} for time-series analysis to catch subtle thermodynamic trends.
+                \item Develop a \textbf{Digital Twin} integration for prognostic simulations.
+                \item Explore \textbf{Federated Learning} for fleet-wide model training without sharing raw data.
+            \end{itemize}
+        \end{block}
+
+        \vspace{0.3cm}
+
+        \begin{block}{9. Recommendations}
+            \justify
+            \begin{itemize}
+                \item \textbf{Ensemble Modeling:} Combine Gradient Boosting with Neural Networks via a Voting Classifier to capture subtle thermal transients missed by decision trees.
+                \item \textbf{Edge-Cloud Architecture:} Prioritize local on-vessel inference for safety-critical decisions, with cloud sync for fleet-wide analytics.
+                \item \textbf{Sensor Investment:} High-fidelity vibration accelerometers yield the highest ROI for predictive maintenance accuracy ($>$14\% feature importance).
+                \item \textbf{Regulatory Frameworks:} Classification societies should mandate explainability as an acceptance criterion for AI-based maritime systems.
+            \end{itemize}
+        \end{block}
+
+
+
+    \end{column}
+
+  \end{columns}
+
+  % FOOTER ---------------------------------------------------------------------
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0.3cm]{footline}
+    \centering
+    \small
+    \textbf{Contact:} nahadi.farid@students.jkuat.ac.ke | zadock.mosonik@students.jkuat.ac.ke \hspace{2cm} \textbf{Supervisor:} Dr. Christiaan A. Adenya
+  \end{beamercolorbox}
+
+\end{frame}
+\end{document}
