@@ -24,7 +24,7 @@ The monitored parameters are not merely statistical features but direct indicato
     \begin{tikzpicture}[node distance=1.2cm]
         % Nodes
         \node (start) [startstop] {Sensor Data Acquisition};
-        \node (pro1) [process, below=of start] {Data Preprocessing (Min-Max)};
+        \node (pro1) [process, below=of start] {Data Preprocessing (StandardScaler)};
         \node (pro2) [process, below=of pro1] {Feature Engineering};
         \node (dec) [decision, below=of pro2] {Class Balancing (SMOTE)};
         

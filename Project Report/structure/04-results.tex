@@ -26,7 +26,7 @@ The LightGBM model, optimized via Optuna, achieved a Macro F1-Score of \textbf{0
 
 \subsection{Confusion Matrix Analysis}
 Figure \ref{fig:confusion_matrix} illustrates the confusion matrix, visually mapping the true fault classes against the model's predictions. The string of heavily populated diagonal cells confirms the model's high sensitivity for mechanical faults, while the off-diagonal elements expose where the model struggles with misclassification.
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=1\textwidth]{images/confusion_matrix.png}
     \caption{Confusion Matrix of Fault Classification}
@@ -39,7 +39,7 @@ The specific misclassifications are concentrated in the thermodynamic faults (In
 \section{SHAP Explainability Analysis}
 \subsection{Global Feature Importance}
 The SHAP Beeswarm plot (Figure \ref{fig:shap_summary}) reveals the hierarchical importance of features. By aggregating the Shapley values across the entire test set, this plot provides a comprehensive overview of which specific operational parameters most significantly drive the model's diagnostic decisions.
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=1\textwidth]{images/shap_beeswarm.png}
     \caption{SHAP Summary Plot: Impact of features on model output}
@@ -98,37 +98,60 @@ Table \ref{tab:feature_fault_mapping} summarizes the dominant feature signatures
 
 \textbf{Critical Observation:} The table reveals why mechanical faults (Bearing Wear, Vibration Anomaly) achieve near-perfect detection (F1 $>$ 0.99) while thermodynamic faults (Fuel Injection, Cooling) struggle (F1 $<$ 0.65). Mechanical faults exhibit \textit{distinct, non-overlapping} feature signatures (e.g., high vibration is unambiguous), whereas thermodynamic faults rely on temperature features that overlap significantly with normal high-load operation. This insight directly informs the recommendation for ensemble methods in Chapter 5.
 
-\subsection{Local Interpretation (Force Plots)}
-To validate individual predictions, Figure \ref{fig:shap_force} demonstrates a local explanation for a single "Turbocharger Failure" instance. The specific force plot dissects this single prediction, illustrating precisely how individual sensor readings—driven predominantly by a significant drop in manifold air pressure—act as additive forces pushing the model's output away from the base value and towards a fault categorization.
-% TODO: User to insert SHAP Force Plot
-\begin{figure}[h]
+\subsection{Local Interpretation (Per-Prediction SHAP Ranking)}
+To validate individual predictions, the deployed system surfaces per-prediction SHAP values as a ranked feature-importance view. Rather than rendering a full force plot in the dashboard, the current implementation exposes the most influential features for the predicted class so that the operator can quickly identify which sensor readings are pushing the decision toward the reported fault condition.
+\begin{figure}[H]
     \centering
-    % \includegraphics[width=1.0\textwidth]{images/shap_force.png}
     \fbox{\begin{minipage}{1.0\textwidth}
         \centering
         \vspace{1cm}
         \includegraphics[width=0.85\textwidth]{images/shap_bar.png} \\
         \vspace{1cm}
     \end{minipage}}
-    \caption{SHAP Force Plot explaining a $C_2$ prediction}
+    \caption{Per-class SHAP bar summary used as a reference for local explanation}
     \label{fig:shap_force}
 \end{figure}
 
-\section{Comparative Analysis}
-Comparing LightGBM against baseline algorithms (Table \ref{tab:comparison}), the optimized model demonstrates a superior trade-off between accuracy and speed. The table contrasts the Macro F1-scores, overall training durations, and per-sample inference latencies of the proposed approach alongside industry-standard SVM and Random Forest implementations. While Random Forest shows a generic accuracy of 94\%, it fails to isolate minority faults as effectively as LightGBM's weighted loss function.
+\section{Statistical Report}
+This section summarizes the comparative modelling statistics captured in an exploratory notebook where we compared various machine learning models. In line with the alignment concerns documented in the repository fact check, these results are presented as \textit{experimental benchmarking results} and not as the exact configuration deployed in the current FastAPI + React application. The deployed application uses the 18-sensor LightGBM pipeline discussed earlier in this chapter, whereas the exploratory notebook expands the feature space and evaluates additional model families.
 
-\begin{table}[h]
+\begin{table}[H]
     \centering
-    \begin{tabular}{lccc}
+    \caption{Baseline benchmark results from \texttt{AIMS Model Comparison.ipynb} using the exploratory engineered-feature pipeline}
+    \label{tab:statistical_baseline}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lcccc}
     \toprule
-    \textbf{Model} & \textbf{F1-Score} & \textbf{Training Time (s)} & \textbf{Inference (ms)} \\ \midrule
-    SVM (RBF Kernel) & 0.65 & 145.2 & 12.5 \\
-    Random Forest & 0.72 & 45.8 & 8.2 \\ \midrule
-    \textbf{LightGBM (Proposed)} & \textbf{0.80} & \textbf{12.4} & \textbf{1.8} \\ \bottomrule
-    \end{tabular}
-    \caption{Performance Comparison with State-of-the-Art}
-    \label{tab:comparison}
+    \textbf{Model} & \textbf{Accuracy} & \textbf{F1 (Weighted)} & \textbf{F1 (Macro)} & \textbf{CV F1 Mean} \\ \midrule
+    XGBoost & 0.8805 & 0.8614 & 0.7817 & 0.8615 \\
+    LightGBM & 0.8675 & 0.8587 & 0.7915 & 0.8605 \\
+    Random Forest & 0.8780 & 0.8491 & 0.7533 & 0.8478 \\
+    KNN (k=7) & 0.8575 & 0.8275 & 0.7195 & 0.8285 \\
+    SVM (RBF) & 0.7335 & 0.7669 & 0.7626 & 0.7583 \\
+    Logistic Regression & 0.7025 & 0.7388 & 0.7463 & 0.7262 \\ \bottomrule
+    \end{tabular}%
+    }
 \end{table}
+
+The baseline benchmark indicates that XGBoost produced the highest overall accuracy and weighted F1-score in the exploratory notebook, while LightGBM achieved the highest macro F1-score among the two tree-boosting models. This is an important distinction: XGBoost performed best on aggregate classification metrics, but LightGBM retained a slightly stronger balance across classes when macro averaging is emphasized.
+
+\begin{table}[H]
+    \centering
+    \caption{Optimization study from after adding time-series features and SMOTE}
+    \label{tab:statistical_optimized}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} c c c >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Model Variant} & \textbf{Accuracy} & \textbf{F1 (Weighted)} & \textbf{F1 (Macro)} & \textbf{Recall Context} \\ \midrule
+    XGBoost (Baseline) & 0.8805 & 0.8614 & 0.7817 & Fuel Injection recall 13.0\% \\
+    LightGBM (Baseline) & 0.8675 & 0.8587 & 0.7915 & Baseline engineered-feature reference \\
+    XGBoost (Tuned + SMOTE + TS) & 0.8595 & 0.8558 & 0.7950 & Fuel Injection recall 25.5\% \\
+    LightGBM (Tuned + SMOTE + TS) & 0.8680 & 0.8596 & 0.7919 & Fuel Injection recall 19.6\% \\ \bottomrule
+    \end{tabularx}
+    \normalsize
+\end{table}
+
+The optimization study expanded the exploratory feature space from 39 predictors to 119 predictors by adding engineered and rolling time-series descriptors, then balanced the training set with SMOTE. The resulting pattern is statistically informative. The optimized variants did not surpass the baseline XGBoost in overall weighted F1-score, but they improved the difficult Fuel Injection class recall from 13.0\% to 25.5\% for XGBoost and to 19.6\% for LightGBM. This supports the broader interpretation that temporal and synthetic-balancing strategies may help minority thermodynamic faults, even when they do not improve every aggregate performance metric.
 
 \section{System Deployment and Dashboard}
 To validate the practical applicability of the XPM system, a full-stack prototype was developed and deployed in a simulated edge environment. The system architecture is designed to support real-time inference on vessels with limited connectivity.
@@ -139,7 +162,7 @@ The deployment architecture leverages an edge computing model where data process
 The system consists of three core layers:
 \begin{enumerate}
     \item \textbf{Sensor Layer}: Captures data from 18 sensors (thermal, pressure, vibration) at a sampling rate of 1 Hz.
-    \item \textbf{Edge AI Node}: Host the FastAPI backend and the trained LightGBM model. It performs data preprocessing (scaling), inference, and SHAP value computation in real-time ($<20$ms latency).
+    \item \textbf{Edge AI Node}: Hosts the FastAPI backend and the trained LightGBM model. It performs data preprocessing, inference, and per-prediction SHAP computation locally, providing low-latency decision support without requiring continuous cloud connectivity.
     \item \textbf{Presentation Layer}: A React-based dashboard that provides immediate visual feedback to marine engineers.
 \end{enumerate}
 
@@ -148,14 +171,14 @@ The user interface, shown in Figure \ref{fig:dashboard_main}, is designed for cl
 
 \begin{enumerate}
     \item \textbf{Real-time Status}: Displays the current operating condition (Normal vs. Fault) with a confidence score.
-    \item \textbf{Live Sensor Streams}: Visualizes raw sensor data to allow manual cross-check.
-    \item \textbf{Explainability Panel}: Integrates SHAP force plots directly into the UI, highlighting which specific sensors are driving the current prediction (e.g., "High Exhaust Temp driving Prediction of Turbocharger Fault").
+    \item \textbf{Latest Sensor Feed}: Polls the most recent ESP32 sensor reading and allows the operator to immediately analyze the latest sample.
+    \item \textbf{Explainability Panel}: Presents a ranked SHAP feature-importance view for the current prediction, highlighting which specific sensors are driving the predicted fault.
 \end{enumerate}
 
 % TODO: User to insert Dashboard Screenshot
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=1.0\textwidth]{images/dashboard_screenshot.png}
+    \includegraphics[width=1\textwidth]{images/dashboard_screenshot.png}
     \caption{Real-time Predictive Maintenance Dashboard}
     \label{fig:dashboard_main}
 \end{figure}
@@ -165,4 +188,4 @@ The proposed XPM system demonstrates that Gradient Boosting Machines can achieve
 
 This limitation suggests that temporal context is critical for thermodynamic diagnostics. Future iterations of the system should incorporate time-series models, such as Long Short-Term Memory (LSTM) networks or Gated Recurrent Units (GRU), to capture the rate of change ($\Delta T / \Delta t$) rather than absolute values. This would likely improve the sensitivity to developing faults that manifest as slow thermal drifts.
 
-The integration of SHAP values is crucial here—it allows the operator to see \textit{when} the model is uncertain. The deployment of the XPM dashboard highlights the practical value of explainability in a maritime context. By presenting SHAP force plots alongside risk probabilities, the system transitions from a black-box alert to a decision-support tool. For ambiguous cases like Injection Faults, the conflicting SHAP values serve as a 'warning sign' for the operator to conduct a manual inspection, effectively keeping the human expert in the loop. This hybrid approach—combining automated high-precision mechanical diagnostics with human-verified thermodynamic insights—offers a pragmatic path toward safer autonomous vessel operations.
+The integration of SHAP values is crucial here because it allows the operator to see \textit{which} features are driving a prediction and when the model is uncertain. The deployment of the XPM dashboard highlights the practical value of explainability in a maritime context. By presenting ranked SHAP feature contributions alongside risk probabilities, the system transitions from a black-box alert to a decision-support tool. For ambiguous cases like Injection Faults, conflicting feature contributions can act as a warning sign for the operator to conduct a manual inspection, effectively keeping the human expert in the loop. This hybrid approach—combining automated high-precision mechanical diagnostics with human-verified thermodynamic insights—offers a pragmatic path toward safer autonomous vessel operations.
