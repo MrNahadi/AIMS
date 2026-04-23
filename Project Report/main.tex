@@ -84,56 +84,65 @@
 \thispagestyle{empty}
 \begin{center}
 
-{\setstretch{1.8}
+{\setstretch{1.0}
 
-\vspace*{1cm}
+\vspace*{0.3cm}
 
-\textbf{JOMO KENYATTA UNIVERSITY}\\ 
-\textbf{OF}\\ 
-\textbf{AGRICULTURE AND TECHNOLOGY}\\
+\includegraphics[width=0.22\textwidth]{./media/HDlogo.png}\\[0.6cm]
 
-\vspace{0.5cm}
+\textbf{JOMO KENYATTA UNIVERSITY}\\[0.3cm]
+\textbf{OF}\\[0.3cm]
+\textbf{AGRICULTURE AND TECHNOLOGY}\\[0.5cm]
 
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=0.2\textwidth]{./media/HDlogo.png}
-\end{figure}
+COLLEGE OF ENGINEERING AND TECHNOLOGY\\[0.5cm]
 
-\vspace{0.5cm}
+SCHOOL OF MECHANICAL, MANUFACTURING AND MATERIALS ENGINEERING}\\[0.5cm]
 
-SCHOOL OF MECHANICAL MANUFACTURING AND MATERIALS ENGINEERING\\
-DEPARTMENT OF MARINE ENGINEERING AND MARITIME OPERATIONS\\
-BACHELOR OF SCIENCE IN MARINE ENGINEERING\\ [1cm]
+DEPARTMENT OF MARINE ENGINEERING AND MARITIME OPERATIONS\\[0.5cm]
 
-\begin{table}[htbp]
-\centering 
-\textbf{PROJECT TITLE:}\\[0.5cm]
-DESIGN AND SIMULATION OF AN EXPLAINABLE MACHINE LEARNING MODEL USING LIGHTGBM FOR PREDICTIVE MAINTENANCE OF MARINE DIESEL ENGINES\\[0.5cm]
+BACHELOR OF SCIENCE IN MARINE ENGINEERING
 
-\begin{tabular}{@{} p{5cm} p{10cm}@{}}
-\addlinespace 
-\toprule
-\textbf{PROJECT CODE:} & MR-PRO-25-02\\
-\midrule
-\addlinespace
-\textbf{PRESENTED BY:} & \textbf{MOSONIK} ZADOCK KIPRONO\\ & ENM241-0139/2021  \\[0.3cm]
-\midrule
- & \textbf{NAHADI} FARID MUIGU:\\ & ENM241-0143/2021  \\[0.3cm]
- \midrule
-\textbf{SUPERVISOR:}  & Dr. \textbf{ADENYA} CHRISTIAAN ADIKA \\
-\bottomrule 
-\end{tabular}
-\end{table}
+\vspace{0.7cm}
+\hrule
+
+\vspace{0.4cm}
+
+\textbf{DESIGN OF AN EXPLAINABLE MACHINE LEARNING MODEL}\\[0.08cm]
+\textbf{FOR}\\[0.08cm]
+\textbf{PREDICTIVE MAINTENANCE OF MARINE DIESEL ENGINES}
+
+\vspace{0.4cm}
+
+\hrule
+
+
+\vspace{0.7cm}
+
+{\normalsize \textbf{Project Code:} MR-PRO-25-02}\\
 
 \vspace{0.3cm}
 
-}
-{\small \textit{This Project Report has been submitted in partial fulfilment for the award of the Degree of Bachelor of Science in Marine Engineering of Jomo Kenyatta University of Agriculture and Technology}}
+{\normalsize by}\\[0.25cm]
+{\large \textbf{MOSONIK ZADOCK KIPRONO}}\\[0.1cm]
+{\normalsize ENM241-0139/2021}\\[0.25cm]
+{\large \textbf{NAHADI FARID MUIGU}}\\[0.1cm]
+{\normalsize ENM241-0143/2021}
+
+\vspace{0.5cm}
+
+{\normalsize Supervised by}\\[0.2cm]
+{\large \textbf{Dr. ADENYA CHRISTIAAN ADIKA}}
+
+\vfill
+
+{\footnotesize \textit{A project report submitted in partial fulfilment of the requirements}}\\
+{\footnotesize \textit{for the award of the Degree of Bachelor of Science in Marine Engineering}}\\
+{\footnotesize \textit{at the Jomo Kenyatta University of Agriculture and Technology}}\\
+
+
 
 \end{center}
 \end{titlepage}
-
-\clearpage
 
 %----------------------------------------------------------------------------------------
 %	PREAMBLE PAGES (Matches EMR 2437 Section 2.1.2)
@@ -180,6 +189,44 @@ This Project Report has been submitted for examination with my approval as the U
 \textbf{Signature:} \underline{\hspace{5cm}} \hfill \textbf{Date:} \underline{\hspace{4cm}} \\
 
 \newpage
+
+\chapter*{Dedication}
+\addcontentsline{toc}{section}{Dedication}
+
+We dedicate this Project Report to our parents, guardians, lecturers, and mentors whose encouragement, sacrifice, and guidance have supported our academic journey.
+
+We also dedicate this work to all marine engineers and researchers committed to improving the reliability, safety, and sustainability of marine engine operations through innovation and technology.
+
+\newpage
+
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{section}{Acknowledgements}
+
+We would like to express our sincere gratitude to all those who contributed to the successful completion of this Project Report.
+
+First and foremost, we extend our deepest appreciation to our supervisor,\\
+ Dr. Christiaan Adika Adenya, for his invaluable guidance, constructive feedback, and unwavering support throughout this research project. His expertise in marine engineering and commitment to academic excellence have been instrumental in shaping this work.
+
+Our sincere thanks go to all the lecturers and staff members who have imparted knowledge and skills throughout our undergraduate studies, laying the foundation for this research endeavor.
+
+We are deeply grateful to our parents and family members for their constant encouragement, prayers, patience, and moral support throughout the course of our studies and during the completion of this Project Report.
+
+We acknowledge the open-source community for developing and maintaining the machine learning libraries (LightGBM, SHAP, Scikit-learn) and web development frameworks (FastAPI, React.js) that made this project possible.
+
+Finally, we thank the Almighty God for granting us the health, wisdom, and perseverance to complete this Project Report.
+
+\newpage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+Marine diesel engines are the primary prime movers of global maritime trade, making their reliability critical for safety and operational efficiency. Metric-driven maintenance strategies in the maritime industry are evolving towards predictive approaches to reduce unexpected downtime and excessive maintenance costs. The core problem addressed by this study lies in the opacity and late-stage reactive nature of current static threshold-based alarm models, where a simple anomaly alert often triggers without offering actionable insight into the root mechanical or thermodynamic cause of failure. To resolve this, this project presents the design and simulation of an Explainable (XAI)-based Machine Learning predictive maintenance framework specifically tailored for 4-cylinder marine diesel engines. The methodology utilizes a high-fidelity synthetic dataset of 10,000 operational samples incorporating 18 sensors to train a robust Light Gradient Boosting Machine (LightGBM) model, classifying 8 distinct engine states. To address the fundamental "black-box" opacity of modern machine learning, SHapley Additive exPlanations (SHAP) game-theory values are integrated, enabling unambiguous, transparent root-cause analysis by attributing each diagnosis to specific sensor behavior. The significant results show that the model achieved a Macro F1-Score of 0.80, demonstrating perfect classification on critical mechanical faults (100\% F1 for Bearing Wear) due to distinct vibration signatures, while revealing inherent challenges in detecting overlapping thermodynamic anomalies (30\% F1 for Fuel Injection). Additionally, a full-stack edge-computing prototype (FastAPI backend and React.js dashboard) was deployed to validate real-time inference capabilities with under 2ms latency. In conclusion, the system excels as a safety-critical early warning platform for mechanical degradations, offering a highly interpretable decision-support tool for marine engineers. As a way forward, future maritime applications should combine this approach with temporal ensemble models, such as LSTMs, to better capture subtle, time-dependent thermodynamic drifts.
+
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
 
 % 2. List of Abbreviations and Symbols
 \section*{LIST OF ABBREVIATIONS AND SYMBOLS}
@@ -237,26 +284,6 @@ $z$ & Normalized feature value (Z-score) \\
 
 \newpage
 
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
-Marine diesel engines are the primary prime movers of global maritime trade, making their reliability critical for safety and operational efficiency. Metric-driven maintenance strategies in the maritime industry are evolving towards predictive approaches to reduce unexpected downtime and excessive maintenance costs. The core problem addressed by this study lies in the opacity and late-stage reactive nature of current static threshold-based alarm models, where a simple anomaly alert often triggers without offering actionable insight into the root mechanical or thermodynamic cause of failure. To resolve this, this project presents the design and simulation of an Explainable (XAI)-based Machine Learning predictive maintenance framework specifically tailored for 4-cylinder marine diesel engines. The methodology utilizes a high-fidelity synthetic dataset of 10,000 operational samples incorporating 18 sensors to train a robust Light Gradient Boosting Machine (LightGBM) model, classifying 8 distinct engine states. To address the fundamental "black-box" opacity of modern machine learning, SHapley Additive exPlanations (SHAP) game-theory values are integrated, enabling unambiguous, transparent root-cause analysis by attributing each diagnosis to specific sensor behavior. The significant results show that the model achieved a Macro F1-Score of 0.80, demonstrating perfect classification on critical mechanical faults (100\% F1 for Bearing Wear) due to distinct vibration signatures, while revealing inherent challenges in detecting overlapping thermodynamic anomalies (30\% F1 for Fuel Injection). Additionally, a full-stack edge-computing prototype (FastAPI backend and React.js dashboard) was deployed to validate real-time inference capabilities with under 2ms latency. In conclusion, the system excels as a safety-critical early warning platform for mechanical degradations, offering a highly interpretable decision-support tool for marine engineers. As a way forward, future maritime applications should combine this approach with temporal ensemble models, such as LSTMs, to better capture subtle, time-dependent thermodynamic drifts.
-\chapter*{Acknowledgements}
-\addcontentsline{toc}{chapter}{Acknowledgements}
-
-We would like to express our sincere gratitude to all those who contributed to the successful completion of this Project Report.
-
-First and foremost, we extend our deepest appreciation to our supervisor,\\
- Dr. CHRISTIAAN Adika Adenya, for his invaluable guidance, constructive feedback, and unwavering support throughout this research project. His expertise in marine engineering and commitment to academic excellence have been instrumental in shaping this work.
-
-Our sincere thanks go to all the lecturers and staff members who have imparted knowledge and skills throughout our undergraduate studies, laying the foundation for this research endeavor.
-
-We acknowledge the open-source community for developing and maintaining the machine learning libraries (LightGBM, SHAP, Scikit-learn) and web development frameworks (FastAPI, React.js) that made this project possible.
-
-Finally, we thank the Almighty God for granting us the health, wisdom, and perseverance to complete this Project Report.
-
-\tableofcontents
-\listoffigures
-\listoftables
 \clearpage
 % ==============================================================================
 % MAIN CONTENT

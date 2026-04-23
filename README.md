@@ -92,7 +92,6 @@ flowchart LR
     
     subgraph Preprocessing["Preprocessing"]
         SCALE["StandardScaler<br/>Normalize features"]
-        SMOTE["SMOTE<br/>Balance classes"]
     end
     
     subgraph Training["Training"]
@@ -473,21 +472,21 @@ graph TB
 ## Model Performance
 
 ```mermaid
-pie title Fault Detection Accuracy by Class
-    "Normal (97%)" : 97
-    "Fuel Injection (88%)" : 88
-    "Cooling System (90%)" : 90
-    "Turbocharger (89%)" : 89
-    "Bearing Wear (92%)" : 92
-    "Lubrication (91%)" : 91
-    "Air Intake (88%)" : 88
-    "Vibration (94%)" : 94
+pie title Estimated Fault Detection Accuracy by Class
+    "Normal (94%)" : 94
+    "Fuel Injection (85%)" : 85
+    "Cooling System (88%)" : 88
+    "Turbocharger (86%)" : 86
+    "Bearing Wear (90%)" : 90
+    "Lubrication (89%)" : 89
+    "Air Intake (85%)" : 85
+    "Vibration (92%)" : 92
 ```
 
 Key metrics:
-- Overall Accuracy: 94%
-- Macro F1-Score: 0.91
-- All fault classes achieve F1 > 0.88
+- Overall Accuracy: 89%
+- Macro F1-Score: 0.81
+- Most fault classes achieve F1 > 0.80
 
 
 ---
@@ -555,12 +554,24 @@ Key metrics:
 │   ├── 02_Feature_Engineering_Preprocessing.ipynb
 │   ├── 03_Model_Training_Tuning.ipynb
 │   └── 04_Model_Explainability_Export.ipynb
+├── AIMS-Hardware/              # ESP32 IoT hardware platform
+│   ├── hardware/               # Microcontroller source code
+│   │   └── esp32_sensor_simulator/
+│   ├── include/
+│   ├── lib/
+│   ├── src/                    # Core embedded logic
+│   ├── test/
+│   └── platformio.ini          # PlatformIO configuration
 ├── data/
 │   └── marine_engine_fault_dataset.csv
 ├── logos/                      # Brand assets (SVG/PNG)
 ├── docs/                       # Documentation files
-├── thesis/                     # LaTeX thesis source
-├── Draft_Proposal/             # Project proposal (LaTeX)
+├── Project Report/             # LaTeX thesis and presentation
+│   ├── main.tex                # Main report source
+│   ├── poster.tex              # Academic poster source
+│   ├── Presentation/           # Slide deck files
+│   └── references.bib          # Bibliography
+├── factcheck.md                # Fact-check and alignment notes
 └── README.md
 ```
 
