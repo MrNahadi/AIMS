@@ -4,7 +4,12 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
 
-This directory contains Jupyter notebooks for the complete machine learning pipeline: data exploration, preprocessing, model training, and explainability analysis.
+This directory contains the notebook workflows used for data exploration, preprocessing, model training, explainability analysis, and exploratory benchmarking.
+
+There are two distinct notebook tracks in this directory:
+
+- `01` to `04`: the main LightGBM pipeline used to generate the backend deployment artifacts
+- `AIMS Model Comparison.ipynb`: an exploratory notebook for engineered features, broader model benchmarking, and time-series experiments
 
 ## Notebook Execution Order
 
@@ -81,17 +86,15 @@ The notebooks must be executed in the following order, as each notebook depends 
 
 ### 3. 03_Model_Training_Tuning.ipynb
 
-**Purpose**: Train and optimize LightGBM classifier for fault prediction with balanced data
+**Purpose**: Train and evaluate the main LightGBM classifier used by the backend artifacts
 
 **Inputs**:
-- **Balanced training data from notebook 02 (X_train_balanced, y_train_balanced)**
-- Original test data from notebook 02 (X_test_scaled, y_test)
+- Preprocessed artifacts from notebook 02
+- Original test data from notebook 02 (`X_test_scaled`, `y_test`)
 
 **Key Steps**:
-- Load balanced training data from SMOTE
-- Initialize LightGBM classifier with objective='multiclass', num_class=8
-- **Apply class weights for additional minority class emphasis**
-- Perform hyperparameter tuning using Optuna with 50 trials
+- Load the preprocessed dataset and LightGBM dependencies
+- Perform hyperparameter tuning using Optuna
 - Tune parameters:
   - `num_leaves`: 20-150
   - `learning_rate`: 0.01-0.3
@@ -100,13 +103,11 @@ The notebooks must be executed in the following order, as each notebook depends 
   - `min_child_samples`: 10-100
   - `subsample`: 0.6-1.0
   - `colsample_bytree`: 0.6-1.0
-- Train final model with best hyperparameters on balanced training set
-- **Perform 5-fold cross-validation for robustness check**
-- **Generate feature importance analysis**
+- Train and export the LightGBM model used by the backend
+- Generate feature importance analysis
 - Generate predictions on test set
 - Calculate classification report (precision, recall, F1-score per class)
 - Generate confusion matrix heatmap with percentages
-- Verify F1-score (macro-average) > 0.90
 
 **Outputs**:
 - `../backend/artifacts/lgbm_model.pkl` (trained LightGBM model)
@@ -114,12 +115,12 @@ The notebooks must be executed in the following order, as each notebook depends 
 - Classification report and confusion matrix visualizations
 - Feature importance plots
 
-**Expected Results**:
-- F1-score (macro-average): > 0.90
-- All classes should have F1-score > 0.80
-- Confusion matrix should show strong diagonal (correct predictions)
-- **Improved performance on minority fault classes due to SMOTE**
-- Cross-validation F1-score should be consistent with test F1-score
+**Observed Repository Result**:
+- The shipped `backend/artifacts/lgbm_model.pkl` is a LightGBM model with held-out performance around:
+  - Accuracy: `0.89`
+  - Macro F1: `0.80`
+- Mechanical faults remain much easier than thermodynamic faults
+- Notebook 03 contains some later experimental cells for balanced training and class weights, but the exported backend artifact should be treated as the canonical reference
 
 **Hyperparameter Tuning Results**:
 
@@ -133,10 +134,7 @@ Typical best parameters found (may vary by run):
 }
 ```
 
-Performance metrics achieved:
-- Accuracy: 92-95%
-- F1-score (macro): 0.91-0.94
-- Training time: 2-5 minutes (depending on hardware)
+Performance varies by notebook path and rerun state. For the current repository, prefer the exported backend artifacts as the source of truth over the aspirational notebook comments.
 
 ---
 
@@ -189,7 +187,7 @@ jupyter notebook
 
 3. Execute notebooks in order (1 → 2 → 3 → 4)
 
-4. Verify that all three artifact files are created in `../backend/artifacts/`:
+4. Verify that the deployment artifact files are created in `../backend/artifacts/`:
    - `lgbm_model.pkl`
    - `preprocessor.pkl`
    - `shap_explainer.pkl`
@@ -235,9 +233,11 @@ backend/artifacts/
 
 ### Model Performance
 
-- **Accuracy**: 92-95%
-- **F1-score (macro)**: 0.91-0.94
-- **Per-class F1-scores**: All > 0.80
+For the current exported backend artifact:
+
+- **Accuracy**: about `0.89`
+- **F1-score (macro)**: about `0.80`
+- Mechanical faults are much easier than Fuel Injection, Cooling, and Turbocharger-related thermodynamic classes
 
 ### Feature Importance (Typical Rankings)
 
@@ -252,7 +252,26 @@ backend/artifacts/
 9. Vibration_Z
 10. Fuel_Flow
 
-(Rankings may vary based on data and hyperparameters)
+(Rankings vary by notebook path and rerun state. The exported `feature_importance.csv` in `backend/artifacts/` is the best local reference.)
+
+## Exploratory Notebook
+
+### `AIMS Model Comparison.ipynb`
+
+This notebook is not the same as the main deployment pipeline. It is an exploratory analysis notebook that:
+
+- creates engineered cross-cylinder, vibration, and oil-health features
+- benchmarks Logistic Regression, SVM, KNN, Random Forest, LightGBM, and XGBoost
+- adds time-series rolling features
+- evaluates SMOTE and optimization effects on minority-class recall
+
+Useful reported statistics from that notebook include:
+
+- Baseline XGBoost: `Accuracy 0.8805`, `Weighted F1 0.8614`, `Macro F1 0.7817`
+- Baseline LightGBM: `Accuracy 0.8675`, `Weighted F1 0.8587`, `Macro F1 0.7915`
+- Tuned + SMOTE + Time-Series XGBoost improved Fuel Injection recall from `13.0%` to `25.5%`
+
+Treat this notebook as research/benchmarking support rather than the canonical deployment workflow.
 
 ## Hyperparameter Tuning Notes
 
@@ -270,10 +289,10 @@ The hyperparameter search uses Optuna with the following configuration:
 
 ### Tuning Results
 
-Typical optimization results:
-- Best trial found: Trial 30-45 (varies)
-- Best F1-score: 0.91-0.94
-- Optimization time: 10-20 minutes
+Typical optimization results vary by notebook path and rerun state:
+- Best trial index varies by run
+- Optimization time depends on hardware and whether you are tuning the main 18-feature pipeline or the exploratory engineered-feature notebook
+- Prefer exported artifacts and saved reports over hard-coded aspirational metric targets
 
 ### Manual Tuning Tips
 

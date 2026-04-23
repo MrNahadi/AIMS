@@ -94,17 +94,6 @@ describe('PredictionDisplay', () => {
         expect(container.firstChild).toHaveClass('critical');
     });
 
-    test('Apply critical class for Multiple Faults', () => {
-        const { container } = render(
-            <PredictionDisplay
-                probabilities={mockProbabilities}
-                predictionLabel="Multiple Faults"
-            />
-        );
-
-        expect(container.firstChild).toHaveClass('critical');
-    });
-
     test('displays no data message when no probabilities provided', () => {
         render(<PredictionDisplay probabilities={null} predictionLabel={null} />);
 

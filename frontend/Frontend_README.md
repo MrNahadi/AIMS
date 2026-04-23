@@ -9,7 +9,7 @@ React-based diagnostic dashboard for the AI Marine Engineering System.
 
 ## Overview
 
-The frontend provides an interactive interface for marine engineers to input sensor readings, view fault predictions with confidence scores, explore SHAP-based explainability, and receive AI-powered maintenance recommendations. The UI follows a command-center aesthetic with a dark-navy and orange color scheme.
+The frontend provides an interactive interface for marine engineers to input sensor readings, view fault predictions with confidence scores, inspect SHAP-based explainability, pull the latest ESP32 reading, and receive AI-powered maintenance recommendations.
 
 ## Components
 
@@ -47,15 +47,22 @@ The `SensorInputForm` includes cycling preset scenarios organized by severity:
 - **Minor**: Fuel Injection Issue, Cooling System Issue, Air Intake Restriction
 - **Critical**: Bearing Wear, Vibration Anomaly, Oil Degradation, Multiple Faults
 
+It also supports:
+
+- polling `GET /sensor-latest`
+- auto-syncing the latest ESP32 sample every 2 seconds when enabled
+- re-running prediction automatically after a live sample is fetched
+
 ## API Integration
 
 The frontend communicates with three backend endpoints:
 
-| Action             | Endpoint         | Triggered By                        |
-| ------------------ | ---------------- | ----------------------------------- |
-| Fault prediction   | `POST /predict`  | "Analyze" button in SensorInputForm |
-| AI recommendations | `POST /recommend`| "Deep Scan" button in MaintenanceRecommendations |
-| PDF report         | `POST /report`   | "Download Report" button in PredictionDisplay |
+| Action             | Endpoint            | Triggered By                                 |
+| ------------------ | ------------------- | -------------------------------------------- |
+| Fault prediction   | `POST /predict`     | `Analyze` button in `SensorInputForm`        |
+| Live sensor fetch  | `GET /sensor-latest`| `Load Live Data` / Auto-sync                 |
+| AI recommendations | `POST /recommend`   | `Enhance with Gemini AI` button              |
+| PDF report         | `POST /report`      | `EXPORT REPORT` button in `PredictionDisplay` |
 
 The backend is expected at `http://localhost:8000`.
 
@@ -69,7 +76,7 @@ Key design tokens:
 - **Primary**: `#003366` (Navy)
 - **Accent**: `#CC6600` (Orange)
 - **Background**: `#0a1628` (Dark Navy)
-- **Font**: System font stack (no external dependencies)
+- **Explainability UI**: Ranked SHAP bar display in a modal, not a notebook-style force plot
 
 ## Setup
 

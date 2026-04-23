@@ -76,13 +76,13 @@ flowchart TB
     BE <--> |"HTTP/JSON"| FE
 ```
 
-This architecture separates concerns cleanly: notebooks handle offline training and experimentation, the backend serves predictions via REST API, and the frontend provides an intuitive interface for engineers.
+This architecture separates concerns cleanly: notebooks handle offline training and experimentation, the backend serves predictions via REST API, and the frontend provides an interface for engineers to inspect predictions, explanations, recommendations, and downloadable reports.
 
 ---
 
 ## ML Pipeline Flow
 
-The machine learning pipeline processes raw sensor data through several stages to produce fault predictions with explanations:
+The canonical deployed pipeline processes raw sensor data through several stages to produce fault predictions with explanations:
 
 ```mermaid
 flowchart LR
@@ -106,14 +106,14 @@ flowchart LR
         SHAPV["SHAP Values<br/>(Explanations)"]
     end
     
-    RAW --> SCALE --> SMOTE --> LGBM
-    OPTUNA -.-> |"Optimize"| LGBM
+    RAW --> SCALE --> LGBM
+    OPTUNA -.-> |"Tune"| LGBM
     LGBM --> PRED
     LGBM --> CONF
     LGBM --> SHAPV
 ```
 
-The pipeline ensures consistent preprocessing between training and inference, with SMOTE addressing class imbalance during training only.
+The deployed application uses an 18-sensor LightGBM model with `StandardScaler` preprocessing and SHAP explanations. The repository also contains exploratory notebook work that evaluates SMOTE, engineered features, time-series features, and alternative model families. See [factcheck.md](factcheck.md) for the alignment notes between the report, notebooks, and shipped app.
 
 
 ---
@@ -166,7 +166,7 @@ Each fault type has distinct sensor signatures that the model learns to recogniz
 | **Backend**         | FastAPI (Python)            | REST API for predictions & reports   |
 | **Frontend**        | React                       | Interactive dashboard                |
 | **Explainability**  | SHAP                        | Feature importance explanations      |
-| **AI Recommendations** | Google Gemini (2.5 Flash Lite) | Context-aware maintenance advice |
+| **AI Recommendations** | Google Gemini | Context-aware maintenance advice |
 | **Charting (FE)**   | Recharts                    | Frontend visualization components   |
 | **Charting (PDF)**  | Matplotlib                  | Report chart generation              |
 | **Report Engine**   | Jinja2 + LaTeX (pdflatex)   | PDF diagnostic report generation     |
@@ -177,7 +177,7 @@ Each fault type has distinct sensor signatures that the model learns to recogniz
 
 ## Data Flow Diagram
 
-This sequence diagram shows how prediction, recommendation, and report requests flow through the system:
+This sequence diagram shows how prediction, recommendation, report, and latest-sensor requests flow through the system:
 
 ```mermaid
 sequenceDiagram
@@ -188,6 +188,7 @@ sequenceDiagram
     participant SHAP as SHAP Explainer
     participant Gemini as Google Gemini
     participant LaTeX as LaTeX Engine
+    participant ESP as ESP32 Sensor Node
     
     User->>FE: Enter sensor readings
     User->>FE: Click "Analyze"
@@ -201,15 +202,20 @@ sequenceDiagram
     BE-->>FE: JSON response
     FE->>FE: Render charts
     FE-->>User: Display prediction + explanation
+
+    ESP->>BE: POST /sensor-ingest
+    FE->>BE: GET /sensor-latest
+    BE-->>FE: Latest reading
+    FE->>BE: POST /predict
     
-    User->>FE: Click "Deep Scan"
+    User->>FE: Click "Enhance with Gemini AI"
     FE->>BE: POST /recommend (fault + sensors + SHAP)
     BE->>Gemini: Generate recommendations
     Gemini-->>BE: Maintenance advice text
     BE-->>FE: JSON response
     FE-->>User: Display AI recommendations
     
-    User->>FE: Click "Download Report"
+    User->>FE: Click "Export Report"
     FE->>BE: POST /report (full diagnostic data)
     BE->>BE: Generate charts (Matplotlib)
     BE->>LaTeX: Compile PDF (pdflatex)
@@ -218,7 +224,7 @@ sequenceDiagram
     FE-->>User: Download PDF report
 ```
 
-The prediction cycle completes in under 100ms. Recommendations and report generation take a few seconds due to Gemini API calls and LaTeX compilation.
+Prediction is low-latency on local artifacts, while recommendation and PDF report generation can take longer because they depend on Gemini calls and LaTeX compilation. SHAP computation is the main extra cost in explainable predictions.
 
 ---
 
@@ -237,7 +243,7 @@ This script will:
 1. Create a Python virtual environment
 2. Install backend dependencies
 3. Install frontend dependencies
-4. Run Jupyter notebooks to generate ML artifacts (if not present)
+4. Run the main Jupyter notebooks to generate ML artifacts (if not present)
 5. Start the backend server on port 8000
 6. Start the frontend dev server on port 3000
 
@@ -255,8 +261,8 @@ pkill -f "uvicorn backend.main:app" 2>/dev/null; pkill -f "react-scripts start" 
 
 ### Prerequisites
 
-- Python 3.8+
-- Node.js 14+
+- Python 3.10+
+- Node.js 18+
 - npm or yarn
 - pdflatex (for PDF report generation — install via `sudo apt install texlive-latex-base texlive-latex-extra`)
 - A Google Gemini API key (for AI-powered maintenance recommendations)
@@ -379,10 +385,10 @@ flowchart TD
     SHAPBAR --> INTERPRET
     SPIDER --> INTERPRET
     
-    INTERPRET --> DEEPSCAN{Deep Scan?}
+    INTERPRET --> DEEPSCAN{Enhance With Gemini?}
     DEEPSCAN --> |"Yes"| GEMINI["AI Maintenance Advice"]
     DEEPSCAN --> |"No"| ACTION
-    GEMINI --> REPORT{Download Report?}
+    GEMINI --> REPORT{Export Report?}
     REPORT --> |"Yes"| PDF["PDF Diagnostic Report"]
     REPORT --> |"No"| ACTION
     
@@ -399,7 +405,7 @@ flowchart TD
 ## Demo Scenarios
 
 ### 1. Normal Operation Scenario
-- Click "Load Scenario: Normal Operation"
+- Click the `Normal Operation` preset button
 - Click "Analyze"
 - Expected Result:
   - Prediction: "Normal" with >95% confidence
@@ -407,7 +413,7 @@ flowchart TD
   - Spider chart shows all values within safe range polygon
 
 ### 2. Minor Fault Scenario
-- Click "Load Scenario: Minor Fault"
+- Click the `Minor Fault` preset button
 - Click "Analyze"
 - Expected Result:
   - Prediction: Split probabilities (e.g., 60% Normal, 35% Lubrication Oil Degradation)
