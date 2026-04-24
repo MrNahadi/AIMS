@@ -236,7 +236,7 @@ In the implemented preprocessing workflow, SMOTE was applied \textit{only to the
     \label{fig:after_smote}
 \end{figure}
 
-\newpage
+
 \subsubsection{Why the Test Set Was Not Resampled}
 SMOTE was applied exclusively to the training set because:
 \begin{enumerate}
@@ -245,17 +245,26 @@ SMOTE was applied exclusively to the training set because:
 \end{enumerate}
 \noindent
 The full preprocessing workflow, including the saved \texttt{StandardScaler} object and the exported balanced and unbalanced NumPy arrays, was retained in the project artifacts for reproducibility and reuse during model training and backend inference.
-\clearpage
+
+\newpage
 
 \section{Model Algorithm: LightGBM}
 Light Gradient Boosting Machine (LightGBM) was selected as the core classification algorithm for this project because the problem involves structured tabular sensor data, multiclass prediction, and a practical need for relatively efficient training and inference. In comparison with heavier deep-learning pipelines, LightGBM is well suited to tabular engineering datasets because it can model nonlinear feature interactions, handle heterogeneous predictors effectively, and produce strong predictive performance with manageable computational cost \cite{ke2017lightgbm,maione2024cbm}. These characteristics made it appropriate for a predictive-maintenance setting in which the final model was also intended for integration into a lightweight backend and dashboard pipeline.
 
-\subsubsection{Gradient Boosting Principle}
-LightGBM belongs to the family of gradient-boosting decision-tree methods. Gradient boosting builds trees sequentially, where each new tree attempts to correct the errors made by the previous trees \cite{friedman2001greedy}. As illustrated in Figure \ref{fig:gradient_boosting}, this additive process aggregates multiple weak learners into a single strong model, with each subsequent decision tree trained on the residual error of its predecessor. Mathematically, if the model after $m-1$ trees is represented by $F_{m-1}(x)$, the next boosting step can be expressed as:
+\subsection{Gradient Boosting Principle}
+LightGBM belongs to the family of gradient-boosting decision-tree methods. In gradient boosting, the final predictor is built as a \textit{stage-wise additive model}: instead of training one large tree in a single step, the algorithm adds many relatively simple trees one after another, with each new tree chosen to reduce the remaining loss of the ensemble \cite{friedman2001greedy}. In the general formulation introduced by Friedman, the learner does not merely fit raw classification errors; it fits the \textit{negative gradient} of a differentiable loss function with respect to the current model output. This is why the method is called \textit{gradient} boosting: each boosting round performs a functional gradient-descent step in model space \cite{friedman2001greedy}.
+
+For a training set $\{(x_i, y_i)\}_{i=1}^{N}$ and loss function $L(y, F(x))$, the pseudo-residual for sample $i$ at boosting stage $m$ is:
 \begin{equation}
-    F_m(x) = F_{m-1}(x) + \eta \cdot h_m(x)
+    r_{im} = - \left[ \frac{\partial L(y_i, F(x_i))}{\partial F(x_i)} \right]_{F(x)=F_{m-1}(x)}
 \end{equation}
-where $\eta$ is the learning rate and $h_m(x)$ is the correction contributed by the $m^{th}$ tree. This sequential error-correction process is particularly useful in fault diagnosis because class boundaries are often nonlinear and depend on interactions among several sensor readings rather than on any single threshold alone.
+where $F_{m-1}(x)$ is the ensemble prediction before the $m^{th}$ tree is added. A new regression tree $h_m(x)$ is then fitted to these pseudo-residuals so that the next tree focuses on the observations that the current ensemble still explains poorly. After fitting that tree, the model is updated as:
+\begin{equation}
+    F_m(x) = F_{m-1}(x) + \eta \gamma_m h_m(x)
+\end{equation}
+where $\eta$ is the learning rate, $\gamma_m$ is the step size for the $m^{th}$ tree, and $h_m(x)$ is the tree-based correction term \cite{friedman2001greedy}. The learning rate shrinks each update so that the ensemble improves gradually rather than changing too aggressively in one step. In classification problems, this mechanism is valuable because the difficult observations are usually those lying near class boundaries or belonging to minority classes; these samples tend to produce larger gradients and therefore receive more attention in later boosting rounds.
+
+As illustrated in Figure \ref{fig:gradient_boosting}, the practical effect of this process is that the ensemble evolves from a weak initial predictor into a strong nonlinear classifier. Earlier trees capture broad structure, while later trees refine regions where confusion remains. For marine-engine fault diagnosis, this is particularly relevant because abnormal conditions are rarely separable by a single sensor threshold. Instead, faults tend to emerge from interacting deviations across vibration, pressure, temperature, speed, and load variables. A gradient-boosted tree ensemble is therefore well suited to learning such interaction-rich decision boundaries while retaining an interpretable tree-based structure \cite{friedman2001greedy,ke2017lightgbm}.
 
 \begin{figure}[h]
     \centering
@@ -264,8 +273,16 @@ where $\eta$ is the learning rate and $h_m(x)$ is the correction contributed by 
     \label{fig:gradient_boosting}
 \end{figure}
 
-\subsubsection{Why LightGBM Was Suitable}
-LightGBM introduces a leaf-wise tree-growth strategy in which the algorithm expands the leaf that yields the greatest reduction in loss, instead of growing all branches level by level \cite{ke2017lightgbm}. This design often improves efficiency and predictive strength on tabular datasets, particularly when important interactions are concentrated in specific regions of the feature space. For the present marine-engine dataset, this was advantageous because some faults are associated with distinct local sensor patterns, such as strong vibration signatures or pressure-temperature deviations, while others overlap more closely with normal behaviour. A tree-based boosting model is therefore better suited to capture such irregular decision boundaries than a simple linear classifier.
+\subsection{Why LightGBM Was Suitable}
+LightGBM was suitable for this project for both \textit{statistical} and \textit{computational} reasons. Statistically, the dataset is a structured tabular matrix of 18 engineered sensor variables, and tree-boosting methods are known to perform strongly on such data because they can model nonlinear effects and higher-order interactions without requiring the rigid assumptions of linear models \cite{ke2017lightgbm,maione2024cbm}. In this study, that flexibility was important because engine faults are not expressed uniformly across the feature space: some classes are associated with localized signatures such as elevated vibration, while others appear through more subtle combinations of pressure, temperature, and operating-state variables.
+
+Computationally, LightGBM is designed to make gradient-boosted tree training more efficient. Its implementation is built around a histogram-based algorithm that discretizes continuous feature values into bins and then searches for split points over those bins rather than over every raw value. According to the LightGBM paper and documentation, this reduces both training time and memory usage relative to exact pre-sorted split search, especially when repeated across many boosting rounds \cite{ke2017lightgbm,lightgbm_features_docs}. For a project workflow that includes repeated training, hyperparameter tuning, and later backend deployment, this efficiency was a practical advantage rather than a purely theoretical one.
+
+Another important characteristic is LightGBM's leaf-wise (best-first) tree growth. Instead of forcing all branches to expand level by level, the algorithm selects the current leaf that provides the largest reduction in loss and splits that leaf first \cite{lightgbm_features_docs}. Holding the number of leaves constant, this strategy often achieves lower training loss than level-wise growth because model capacity is allocated where the current errors are most informative. For the present marine-engine problem, that behaviour is useful because the informative regions of the feature space are not evenly distributed. Distinctive fault patterns may occupy relatively small regions, and a best-first growth strategy can devote more modelling capacity to those regions without wasting equivalent depth on less informative branches.
+
+The LightGBM framework also includes additional efficiency innovations such as Gradient-based One-Side Sampling (GOSS), which retains more data points with large gradients when estimating information gain, and Exclusive Feature Bundling (EFB), which reduces effective feature dimensionality by bundling mutually exclusive sparse features \cite{ke2017lightgbm}. These innovations help explain why LightGBM is widely regarded as a scalable gradient-boosting framework. However, it is methodologically important to distinguish between the framework in general and the specific model used in this project. The deployed classifier in this study used LightGBM's standard gradient-boosted decision-tree mode (\texttt{boosting\_type = gbdt}), not a separate GOSS boosting mode. Since the input space here is relatively compact and fully numerical, the main benefits actually realized in this workflow came from the underlying histogram-based learning, regularized tree growth, and efficient multiclass boosting rather than from sparse-feature-specific optimizations.
+
+Finally, LightGBM matched the practical constraints of the end-to-end system. The model had to be accurate enough for multiclass fault diagnosis, fast enough to support repeated Optuna tuning, and lightweight enough to export into a backend service and dashboard pipeline. In that respect, LightGBM represented a sound compromise between expressive power and deployment efficiency. It was more flexible than a linear classifier, less computationally demanding than many deep-learning alternatives for this tabular problem, and still compatible with post-hoc explanation using SHAP, which was a core requirement of the explainable predictive-maintenance design.
 
 \begin{equation}
     (p_L, p_R) = \arg \min_{(p_L, p_R)} \left( L(p_L) + L(p_R) \right)
@@ -321,159 +338,154 @@ From a model-selection perspective, this is a meaningful result. It suggests tha
 \subsubsection{Implementation Note}
 The saved deployment model uses LightGBM's standard gradient-boosted decision-tree mode (\texttt{boosting\_type = gbdt}) with multiclass objective and eight output classes. The model was trained on the standardized 18-feature input space and then exported for reuse in the backend service. This consistency between notebook training and deployment artifacts is important because it ensures that the same preprocessing and model assumptions are preserved during inference.
 
+\clearpage
+
 
 \section{Explainability Framework (SHAP)}
-To meet the "Explainable" objective of this research, SHAP (SHapley Additive exPlanations) \cite{lundberg2017unified} values are computed to attribute each prediction output to specific sensors in alignment with the goals of Explainable Predictive Maintenance (XPM) \cite{survey_xpm_2024}. SHAP is grounded in \textit{cooperative game theory}, a branch of mathematics that studies how to fairly distribute rewards among players in a coalition.
+To satisfy the explainability requirement of the proposed predictive-maintenance system, this study used SHAP (SHapley Additive exPlanations) to quantify how each sensor variable contributed to each model prediction \cite{lundberg2017unified}. The aim was not only to obtain accurate fault labels, but also to make those labels intelligible to engineering users. In explainable predictive maintenance, this distinction is important: a model that predicts a fault without indicating which measurements drove that prediction offers limited support for maintenance planning, root-cause analysis, and operator trust \cite{cummins2024xpm}.
 
-\subsection{The Explainability Problem}
-Machine learning models, especially ensemble methods such as the tuned LightGBM classifier used in this project, are inherently "black boxes." While they can accurately predict "Bearing Wear," they do not naturally explain \textit{why}. For maritime engineers, knowing that "Oil Pressure = 2.8 bar and Vibration Z = 3.2 mm/s caused this prediction" is critical for:
+\subsection{Why Explainability Was Necessary}
+The tuned LightGBM classifier is a high-performing nonlinear ensemble, but its internal reasoning is not directly visible to the user. A marine engineer may receive a prediction such as \textit{Bearing Wear} or \textit{Turbocharger Fault}, yet the operational value of that prediction depends on whether the model can indicate which sensor behaviours pushed the decision in that direction. In practical maintenance settings, explanations serve at least three methodological purposes:
 \begin{enumerate}
-    \item \textbf{Trust:} Engineers won't act on predictions they don't understand.
-    \item \textbf{Root Cause Analysis:} Identifying which sensor triggered the fault helps target maintenance.
-    \item \textbf{Model Debugging:} Detecting if the model is making predictions for the wrong reasons (e.g., using Engine Load instead of Vibration).
+    \item \textbf{Decision support:} They help engineers connect a predicted class to the measured symptoms that justify inspection or intervention.
+    \item \textbf{Model validation:} They make it possible to verify that the classifier is relying on physically meaningful variables, such as vibration, oil pressure, or cylinder temperatures, rather than on accidental correlations.
+    \item \textbf{Diagnostic insight:} They reveal which variables are most influential globally and which ones mattered for a specific engine state, thereby linking machine-learning output to engineering interpretation.
 \end{enumerate}
+For these reasons, explainability was treated as an essential methodological component of the system rather than as a cosmetic post-processing step.
 
-\subsection{Game Theory Foundation}
-\subsubsection{The Analogy:} 
-Imagine the 18 engine sensors as players in a cooperative game. Their "goal" is to correctly predict the engine fault. Each sensor contributes differently:
-\begin{enumerate}
-    \item Vibration Z might contribute heavily to predicting Bearing Wear.
-    \item Oil Pressure might contribute heavily to predicting Lubrication faults.
-    \item Engine Load might contribute very little to any fault prediction.
-\end{enumerate}
+\subsection{Why SHAP Was Selected}
+SHAP was selected because it provides additive feature-attribution explanations grounded in Shapley values from cooperative game theory \cite{lundberg2017unified}. In simple terms, SHAP treats each input feature as a ``player'' in a coalition and estimates how much that feature contributes to the model's prediction when considered across all possible feature combinations. This is a useful idea for non-specialist readers because it gives a principled answer to an intuitive question: \textit{how much credit or blame should each sensor receive for a particular prediction?}
 
-The question is: \textit{How much credit should each sensor receive for a specific prediction?}
+For this project, SHAP was preferable to simpler feature-importance measures for four reasons. First, it provides local explanations, meaning that each individual engine sample can be explained separately. Second, it also supports global interpretation by aggregating local explanations across many samples to reveal broader model behaviour. Third, its additive form is straightforward to communicate: positive SHAP values push the prediction toward a class, while negative values push it away. Fourth, SHAP has an efficient tree-specific implementation, TreeSHAP, which is especially suitable for gradient-boosted tree models such as LightGBM \cite{lundberg2020trees}. This alignment between explanation method and model family made SHAP a strong fit for the present study.
 
-\subsubsection{Shapley Values:} 
-Named after Nobel laureate Lloyd Shapley, Shapley values provide a mathematically rigorous answer by considering all possible coalitions (subsets) of sensors and measuring each sensor's marginal contribution.
-
-\subsection{The SHAP Value Equation}
-The SHAP value $\phi_i$ for feature (sensor) $i$ is defined as \cite{lundberg2017unified}:
-
+\subsection{Theoretical Basis}
+The theoretical foundation of SHAP is the Shapley value, originally developed in cooperative game theory to distribute the total payoff of a game fairly among participating players. In the present context, the ``players'' are the 18 sensor features and the ``payoff'' is the model output for a given class. The SHAP value for feature $i$ is written as \cite{lundberg2017unified}:
 \begin{equation}
-    \phi_i(f, x) = \sum_{z' \subseteq x'} \frac{|z'|! (M - |z'| - 1)!}{M!} [f_x(z') - f_x(z' \setminus i)]
+    \phi_i = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!(|F|-|S|-1)!}{|F|!}\left[f_{S \cup \{i\}}(x_{S \cup \{i\}}) - f_S(x_S)\right]
 \end{equation}
+where $F$ is the full feature set, $S$ is any subset of features excluding feature $i$, and $\phi_i$ is the contribution assigned to feature $i$. The expression compares the model output before and after feature $i$ is introduced into a coalition of other features, then averages that marginal contribution across all possible coalition orders.
 
-\subsubsection{Where:}
+The full combinatorial computation becomes expensive as the number of features increases. With 18 sensor variables, exhaustive enumeration would require considering many possible coalitions. In practice, this study did not rely on brute-force enumeration. Instead, it used \texttt{shap.TreeExplainer}, which implements the TreeSHAP algorithm for tree ensembles and enables polynomial-time computation of exact or optimized SHAP values for models such as LightGBM \cite{lundberg2020trees}. This is an important methodological point: the chosen explainability method was not only theoretically justified, but also computationally compatible with the selected classifier.
 
+\subsection{How SHAP Was Applied in This Project}
+The explainability workflow was implemented in the project's explainability notebook. After loading the trained LightGBM model and the saved preprocessing pipeline, the same standardized test set used for model evaluation was passed to \texttt{shap.TreeExplainer}. In the notebook run, SHAP values were computed for the full held-out test set of \textbf{2,000 samples} across the \textbf{18 input features} and \textbf{8 output classes}. The resulting raw tensor had shape \texttt{(2000, 18, 8)}, which was then reorganized class-wise for visualization and interpretation.
+
+The SHAP analysis produced two complementary levels of explanation:
 \begin{enumerate}
-    \item $\phi_i$: The SHAP value (contribution) of feature $i$ (e.g., Oil Pressure)
-    \item $f$: The prediction function (the LightGBM model)
-    \item $x$: The specific engine sample being explained (e.g., a Bearing Wear instance)
-    \item $M$: Total number of features (18 in this case)
-    \item $z'$: A subset (coalition) of features
-    \item $x'$: All features except feature $i$
-    \item $z' \subseteq x'$: All possible subsets of features that don't include feature $i$
-    \item $|z'|$: Size of subset $z'$ (number of features in the coalition)
-    \item $!$: Factorial (e.g., $3! = 3 \times 2 \times 1 = 6$)
+    \item \textbf{Global explanations:} Beeswarm plots and mean absolute SHAP bar plots were generated for all eight classes in order to identify the variables that most strongly influenced the model across the test set.
+    \item \textbf{Local explanations:} Waterfall plots were generated for individual samples in order to show how specific sensor values moved a prediction away from the baseline output and toward the final predicted class.
 \end{enumerate}
+This two-level design is methodologically useful because it supports both model auditing and case-specific reasoning. Global explanations show whether the model relies on plausible diagnostic variables overall, while local explanations show why a particular engine reading was assigned to a particular fault class.
 
-\subsubsection{Breaking Down the Components:}
-
-\begin{enumerate}
-    \item \textbf{$\sum_{z' \subseteq x'}$: Sum over all possible coalitions}
-    
-    Every possible subset of features is considered. For 18 features, there are $2^{18} = 262,144$ possible subsets. For each subset, the question is: "What happens when feature $i$ is added to this coalition?"
-    
-    \subsubsection{Example:} 
-    For Oil Pressure ($i$), possible coalitions include:
-    \begin{enumerate}
-        \item Empty coalition: $z' = \{\}$ (no features)
-        \item Single feature: $z' = \{\text{Vibration Z}\}$
-        \item Two features: $z' = \{\text{Vibration Z, Oil Temp}\}$
-        \item ... all the way up to 17 features (all except Oil Pressure)
-    \end{enumerate}
-    
-    \item \textbf{$[f_x(z') - f_x(z' \setminus i)]$: Marginal contribution}
-    
-    This measures how much the prediction changes when feature $i$ is added to coalition $z'$:
-    \begin{enumerate}
-        \item $f_x(z')$: Model's prediction using coalition $z'$ (with feature $i$)
-        \item $f_x(z' \setminus i)$: Model's prediction using coalition $z'$ without feature $i$
-        \item Difference: How much feature $i$ improved (or worsened) the prediction
-    \end{enumerate}
-    
-    \subsubsection{Example:} 
-    Suppose the model is predicting Bearing Wear (probability = 0.85):
-    \begin{enumerate}
-        \item With coalition $\{\text{Vibration Z}\}$ only: Prediction = 0.60
-        \item Adding Oil Pressure to get $\{\text{Vibration Z, Oil Pressure}\}$: Prediction = 0.75
-        \item Marginal contribution of Oil Pressure = $0.75 - 0.60 = 0.15$
-    \end{enumerate}
-    
-    \item \textbf{$\frac{|z'|! (M - |z'| - 1)!}{M!}$: Weighting factor}
-    
-    Not all coalitions are equally likely in practice. This term weights each coalition by its probability. The formula ensures:
-    \begin{enumerate}
-        \item \textbf{Smaller coalitions get higher weight:} It's more common to have a few sensors active than all 18.
-        \item \textbf{Symmetry:} Features are treated fairly regardless of order.
-    \end{enumerate}
-    
-    \textbf{Intuition:} With $M=18$ features and a coalition of size $|z'|=5$:
-    \begin{align*}
-    \text{Weight} &= \frac{5! \times (18-5-1)!}{18!} \\
-    &= \frac{5! \times 12!}{18!} \\
-    &= \frac{120 \times 479,001,600}{6,402,373,705,728,000} \\
-    &\approx 0.000009
-    \end{align*}
-    
-    This small weight reflects that this specific coalition (5 features) is just one of many possible coalitions.
-\end{enumerate}
-
-\subsection{Practical Interpretation}
-After computing SHAP values for all 18 features, the result is a vector like:
-\begin{enumerate}
-    \item $\phi_{\text{Vibration Z}} = +0.35$ (strongly pushes toward Bearing Wear)
-    \item $\phi_{\text{Oil Pressure}} = +0.12$ (moderately pushes toward Bearing Wear)
-    \item $\phi_{\text{Engine Load}} = -0.02$ (slightly pushes away from Bearing Wear)
-    \item ... (15 more features)
-\end{enumerate}
-
-\subsubsection{What This Means:}
-\begin{enumerate}
-    \item \textbf{Positive SHAP value:} The feature's value increases the probability of the predicted class (e.g., high Vibration Z increases Bearing Wear probability).
-    \item \textbf{Negative SHAP value:} The feature's value decreases the probability of the predicted class (e.g., normal Engine Load decreases Bearing Wear probability).
-    \item \textbf{Magnitude:} Larger absolute values indicate stronger influence.
-\end{enumerate}
-
-\textbf{Base Value:} The sum of all SHAP values plus a base value (average model output) equals the final prediction \cite{lundberg2017unified}:
+\subsection{Interpreting SHAP Values}
+For a single sample, SHAP produces one attribution value per feature for the class being explained. A positive SHAP value means that the observed feature value pushes the model output toward that class, while a negative SHAP value means that it pushes the output away from that class. The magnitude indicates the strength of influence: large absolute values correspond to stronger effects on the prediction. These feature-level contributions satisfy the additive relationship \cite{lundberg2017unified}:
 \begin{equation}
-    f(x) = \phi_0 + \sum_{i=1}^{M} \phi_i(f, x)
+    f(x) = \phi_0 + \sum_{i=1}^{M}\phi_i
 \end{equation}
-where $\phi_0$ is the expected model output (e.g., 0.125 for 8 balanced classes).
-
-\subsection{Why SHAP for Marine Engines?}
-SHAP is particularly well-suited for this application because:
-\begin{enumerate}
-    \item \textbf{Local Fidelity:} Explains individual predictions (e.g., "Why was this specific engine reading classified as Bearing Wear?").
-    \item \textbf{Consistency:} If Oil Pressure is more important than RPM for one prediction, SHAP guarantees it will be weighted more heavily.
-    \item \textbf{Additivity:} The sum of feature contributions equals the total prediction, providing a complete explanation.
-    \item \textbf{Physical Interpretability:} Engineers can validate that the model is using physically meaningful sensors (Vibration, Oil Pressure) rather than spurious correlations (Timestamp, Engine Load).
-\end{enumerate}
-
-\subsubsection{Example Use Case:}
-An engineer receives an alert: "Turbocharger Fault predicted with 92\% confidence." The SHAP explanation shows:
-\begin{enumerate}
-    \item Air Pressure (2.1 bar, normally 3.5 bar): $\phi = +0.45$ → \textit{Primary cause}
-    \item Exhaust Temp (520°C, normally 480°C): $\phi = +0.15$ → \textit{Secondary indicator}
-    \item All other sensors: $\phi \approx 0$ → \textit{Not contributing}
-\end{enumerate}
-
-The engineer immediately knows to inspect the turbocharger and air intake system, rather than wasting time on unrelated components. Figure \ref{fig:SHAP Normal Plot} provides a visual corresponding example of a SHAP waterfall plot for a "Normal Condition" instance, illustrating how negative SHAP values from healthy sensor readings forcefully pull the final probability prediction down toward the baseline normal class.
+where $\phi_0$ is the baseline model output and the $\phi_i$ terms explain how the observed sample departs from that baseline. In practical terms, this means the final prediction can be decomposed into a set of sensor-level pushes and pulls. For readers outside the machine-learning field, this is one of SHAP's most useful properties because it translates a complex model into a ranked explanation of which measurements mattered most.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{media/SHAP waterfall plot Normal.png}
-    \caption{SHAP Waterfall plot - Normal Condition(Example)}
+    \caption{Example SHAP waterfall plot for a normal-condition prediction}
     \label{fig:SHAP Normal Plot}
 \end{figure}
+
+\subsection{Practical Relevance for Marine Engine Diagnosis}
+The suitability of SHAP in this project lies in its ability to connect data-driven prediction with domain interpretation. In marine-engine diagnosis, faults are usually understood through combinations of thermal, pressure, lubrication, and vibration symptoms rather than through isolated variables. SHAP preserves this richness while still presenting explanations at the level of individual sensors. If a prediction is driven mainly by abnormal \texttt{Vibration\_Z} and low \texttt{Oil\_Pressure}, the explanation can be related directly to likely wear or lubrication mechanisms. If a prediction is driven mainly by \texttt{Air\_Pressure} and elevated cylinder exhaust temperatures, the explanation can be interpreted in relation to intake, combustion, or turbocharging behaviour.
+
+This interpretive bridge matters because the system was designed for deployment in an engineering-facing dashboard rather than for purely academic benchmarking. The value of the model therefore depends not only on whether it predicts the correct class, but also on whether the explanation helps an engineer decide what subsystem to inspect and whether the reasoning appears physically credible. Figure \ref{fig:SHAP Normal Plot} illustrates this idea using a local waterfall plot for a sample classified as normal operation. The figure shows how multiple feature contributions combine to pull the output toward the final class decision.
+
+\subsection{Limitations of SHAP-Based Interpretation}
+Although SHAP is a strong explainability method, its outputs should be interpreted carefully. First, SHAP explains the behaviour of the trained model, not physical causality in the engine itself. A high attribution for a sensor means that the model relied heavily on that variable; it does not by itself prove that the variable is the root cause of the underlying fault. Second, when input variables are correlated, attribution may be shared across related features rather than concentrated in a single sensor. Third, explanations remain conditional on the available data and the fitted model architecture. These limitations do not invalidate SHAP, but they do mean that explanations should be read as structured model evidence to support engineering judgement, not as fully self-sufficient causal conclusions.
 
 \clearpage
 
 \section{Software Implementation}
-The system is implemented using the following stack:
+The proposed system was implemented as an end-to-end software pipeline that connects offline machine-learning development with online prediction delivery. Rather than treating the trained model as an isolated artifact, the implementation was structured as a three-layer system consisting of: (i) a notebook-based data-science layer for preprocessing, training, tuning, and explainability preparation; (ii) a Python backend responsible for loading model artifacts and serving inference; and (iii) a React-based frontend dashboard through which an engineering user can submit sensor readings and inspect predictions, confidence levels, and explanations. This separation of concerns was important because it allowed experimentation and deployment to remain linked but not tightly coupled.
+
+\subsection{Architecture Overview}
+At implementation level, the project follows a staged architecture. The notebook workflow produces the reusable machine-learning artifacts, the backend provides an inference interface around those artifacts, and the frontend exposes the system through a user-oriented dashboard. Methodologically, this architecture supports reproducibility because the same serialized components generated during model development are reused during runtime rather than being re-created manually inside the deployed application.
+
+The architecture is therefore not simply a software convenience; it is part of the validity of the methodology. By preserving continuity between notebook outputs and deployed services, the system reduces the risk of divergence between experimental results and operational behaviour.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/Three-Layer System Architecture.png}
+    \caption{Three-layer system architecture of the implemented AIMS platform}
+    \label{fig:software_architecture}
+\end{figure}
+
+\subsection{Offline Model Development and Artifact Generation}
+The first implementation layer is the notebook pipeline. The project notebooks were organized sequentially so that each stage produces outputs required by the next stage:
 \begin{enumerate}
-    \item \textbf{Backend:} Python 3.9, FastAPI for inference endpoints.
-    \item \textbf{Frontend:} React.js for the dashboard visualization.
-    \item \textbf{ML Libraries:} Scikit-learn, LightGBM, SHAP.
+    \item \textbf{Data exploration and cleaning:} Initial dataset inspection, verification of types, and validation of data quality.
+    \item \textbf{Preprocessing and feature preparation:} Train-test splitting, feature scaling, and class balancing.
+    \item \textbf{Model training and tuning:} LightGBM training, Optuna-based hyperparameter optimization, and performance evaluation.
+    \item \textbf{Explainability and export:} SHAP analysis and serialization of deployment-ready components.
 \end{enumerate}
+
+This workflow generated three deployment-critical artifacts stored in the backend artifact directory:
+\begin{enumerate}
+    \item \texttt{preprocessor.pkl}: the fitted \texttt{StandardScaler} used to transform raw sensor inputs into the standardized feature space expected by the model;
+    \item \texttt{lgbm\_model.pkl}: the trained LightGBM multiclass classifier; and
+    \item \texttt{shap\_explainer.pkl}: the fitted SHAP \texttt{TreeExplainer} used to compute explanation values during inference.
+\end{enumerate}
+These files are central to reproducibility because they ensure that deployment uses the exact preprocessing, model, and explanation configuration produced during the notebook stage.
+
+\subsection{Backend Inference and API Layer}
+The backend was implemented in Python using \textbf{FastAPI}. This choice was appropriate because the machine-learning stack itself was already Python-based, which made it possible to serve the trained model without cross-language conversion or additional deployment wrappers. On startup, the FastAPI application loads the serialized artifacts and stores them in application state for reuse across requests. This avoids repeated disk loading and ensures that each prediction request is served by the same validated deployment objects.
+
+The backend performs several responsibilities beyond simple model invocation:
+\begin{enumerate}
+    \item \textbf{Input validation:} Incoming sensor payloads are validated against typed request schemas before inference is attempted.
+    \item \textbf{Preprocessing consistency:} The saved scaler is applied to incoming readings so that deployment inputs match the model's training-space representation.
+    \item \textbf{Fault prediction:} The LightGBM classifier returns the predicted class and class-probability distribution over the eight health states.
+    \item \textbf{Explainability generation:} The SHAP explainer computes feature-attribution values for the predicted class.
+    \item \textbf{Response formatting:} Prediction labels, probabilities, and SHAP values are returned as structured JSON suitable for dashboard use.
+\end{enumerate}
+
+In the implemented backend, the primary API endpoint for inference is \texttt{/predict}. Additional endpoints support \texttt{/sensor-ingest} and \texttt{/sensor-latest} for handling live sensor submissions, \texttt{/recommend} for generating maintenance guidance, and \texttt{/report} for PDF report generation. This is an important implementation detail because it shows that the deployed system was conceived not merely as a classifier, but as a service-oriented diagnostic platform.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{images/Backend Service Architecture.png}
+    \caption{Backend service architecture and API responsibilities}
+    \label{fig:backend_architecture}
+\end{figure}
+
+\subsection{Frontend Dashboard Layer}
+The user-facing layer was implemented in \textbf{React}. The frontend functions as an engineering dashboard rather than as a generic web form. Its main role is to translate backend outputs into a format that supports operational interpretation. In practical terms, the interface includes:
+\begin{enumerate}
+    \item a sensor-input form for entering or retrieving the 18 engine measurements;
+    \item a prediction display for showing the diagnosed class and class-confidence profile;
+    \item an explainability view for presenting SHAP-based feature contributions;
+    \item a system-health visualization component for summarizing operating condition; and
+    \item a maintenance-recommendation interface for presenting follow-up guidance.
+\end{enumerate}
+
+This frontend layer is methodologically significant because the project objective was not only to build a predictive model, but also to deliver its output in a form usable by marine-engine stakeholders. The dashboard therefore acts as the final translation layer between machine-learning inference and engineering decision support.
+
+\subsection{Runtime Data Flow}
+At runtime, the software pipeline begins when a user submits a new sensor reading through the dashboard or when a live device posts a reading to the backend. The backend validates the payload, arranges the features in the required order, applies the saved scaler, and passes the standardized vector to the LightGBM model. The model then returns both a predicted class and a probability distribution across all fault labels. After that, the SHAP explainer computes feature-level contributions for the relevant output class, and the assembled response is returned to the frontend. The frontend then renders the fault prediction, confidence values, and explanation graphics for user inspection.
+
+This sequence is important from a methodology standpoint because it preserves the full chain from raw input to interpretable output. The deployment process does not stop at classification; it continues through explanation and presentation, which is essential for an explainable predictive-maintenance system.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/Runtime Prediction and Explainability Flow.png}
+    \caption{Runtime flow from sensor input to prediction and explanation output}
+    \label{fig:runtime_flow}
+\end{figure}
+
+\subsection{Implementation Rationale and Reproducibility}
+The selected implementation stack reflects the technical requirements of the project. Jupyter notebooks were appropriate for iterative experimentation, data analysis, and model-development transparency. FastAPI was appropriate for lightweight Python-native deployment of serialized machine-learning artifacts and for exposing inference through documented REST endpoints. React was appropriate for building an interactive dashboard capable of visualizing probabilistic predictions and explanation outputs. Together, these components created a modular architecture in which retraining, backend serving, and frontend interaction could evolve without collapsing into a single monolithic script.
+
+From an academic perspective, the key strength of this implementation is reproducibility. The deployed system relies on explicit artifacts generated by the notebook pipeline, and the backend loads those artifacts directly rather than re-implementing training logic at runtime. As a result, the software implementation remains aligned with the methodological choices described earlier in this chapter, ensuring that the deployed behaviour is traceable to the documented preprocessing, modelling, and explainability workflow.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/Artifact Reproducibility Flow.png}
+    \caption{Artifact reproducibility flow from notebook pipeline to deployed inference}
+    \label{fig:artifact_reproducibility}
+\end{figure}
