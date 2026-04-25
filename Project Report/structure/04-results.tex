@@ -2,30 +2,46 @@
 \label{chap:results}
 
 \section{Introduction}
-This chapter presents the empirical findings of the proposed Explainable Predictive Maintenance (XPM) system. The evaluation assesses the model's diagnostic accuracy, its generalization capability across 8 fault classes, and the interpretability provided by SHAP values.
+This chapter presents and discusses the results obtained from the developed Explainable Predictive Maintenance (XPM) system for marine diesel engine fault diagnosis. Following the methodology described in Chapter 3, the purpose of this chapter is to evaluate the predictive performance of the selected LightGBM model, examine the interpretability of its outputs through SHAP-based explanation, and assess the practical relevance of the deployed prototype as a decision-support tool for marine-engine monitoring. The chapter therefore moves from numerical evaluation to model interpretation and finally to system-level applicability.
+
+The results are presented in a structured manner to reflect the main objectives of the study. The chapter begins with an evaluation of classification performance on the held-out test set using standard metrics and confusion-matrix analysis across eight engine operating conditions, comprising one normal operating state and seven fault classes. It then examines the explainability results to identify the sensor variables that most strongly influence diagnostic predictions at both global and local levels. To provide broader statistical context, the chapter also includes comparative benchmarking results from the exploratory modelling notebook, clearly distinguishing those experimental results from the exact configuration deployed in the final application. Lastly, the chapter presents the deployment architecture and dashboard interface before discussing the implications of the findings for predictive maintenance in marine-engine applications.
 
 \section{Model Performance Evaluation}
-\subsection{Classification Metrics}
-The LightGBM model, optimized via Optuna, achieved a Macro F1-Score of \textbf{0.8019} on the held-out test set. While lower than the idealized baseline, this performance reflects the realistic complexity of distinguishing varying fault signatures. Table \ref{tab:classification_report} details the class-wise performance, explicitly outlining the precision, recall, and F1-scores for each condition. The table clearly highlights the stark diagnostic contrast between easily identifiable mechanical faults (perfect 1.00 F1-score for Bearing Wear) and challenging thermodynamic irregularities (0.30 F1-score for Fuel Injection).
+This section evaluates the predictive performance of the deployed LightGBM classifier on the held-out test set. In multiclass fault diagnosis, model performance cannot be judged adequately by accuracy alone, especially when one class dominates the dataset. For that reason, this study uses precision, recall, F1-score, support, and confusion-matrix analysis as the main evaluation measures. Precision indicates the proportion of predicted samples for a class that are actually correct, recall measures the proportion of true class instances that the model successfully retrieves, and the F1-score combines precision and recall through their harmonic mean \cite{sklearn_metrics,sokolova2009performance}. Because the dataset is imbalanced, the \textbf{macro F1-score} is particularly important: it computes the unweighted mean of the class-wise F1-scores, thereby assigning equal importance to the dominant Normal class and to the minority fault classes \cite{sklearn_metrics,sokolova2009performance}. Support denotes the number of true test samples belonging to each class, while the confusion matrix summarizes how predictions are distributed across true and predicted labels \cite{sklearn_confusion_matrix}. Together, these measures provide a more credible assessment of diagnostic performance across all eight engine operating conditions.
 
-\begin{table}[h]
+\subsection{Classification Metrics}
+The tuned LightGBM model achieved an \textbf{accuracy of 0.8900} and a \textbf{macro F1-score of 0.8058} on the held-out test set, as confirmed in the model-training notebook used to produce the deployed classifier. This indicates reasonably strong overall multiclass performance when each engine operating condition is given equal weight. The use of macro F1 is especially appropriate in this project because it prevents the large Normal class from dominating the evaluation and therefore gives a clearer picture of how well the model handles minority fault categories.
+
+Table \ref{tab:classification_report} presents the full class-wise classification report for the eight engine operating conditions. A clear diagnostic pattern emerges. Mechanical faults with distinctive vibration signatures, particularly Bearing Wear and Vibration Anomaly, achieve perfect F1-scores of 1.0000. Lubrication Oil Degradation and Air Intake Restriction also perform strongly, with F1-scores above 0.95, indicating that these conditions occupy comparatively separable regions of the feature space. In contrast, Fuel Injection Fault records the weakest performance, with an F1-score of 0.3088 and recall of only 0.2059. Cooling System Fault and Turbocharger Fault also remain more difficult than the mechanically expressive classes. This pattern suggests that the current 18-sensor snapshot representation captures mechanical abnormalities more clearly than subtle thermodynamic deviations.
+
+In Table \ref{tab:classification_report}, \textit{support} refers to the number of true test samples belonging to each class. For example, the support of 1301 for the Normal class means that 1301 of the 2000 held-out test samples were labelled as Normal, whereas the support of 96 for Bearing Wear means that 96 test samples belonged to that fault class. Support therefore gives the reader the class frequency context needed to interpret the reported precision, recall, and F1-scores correctly.
+
+\begin{table}[H]
     \centering
+    \caption{Classification report for the deployed LightGBM model on the held-out test set}
+    \label{tab:classification_report}
     \begin{tabular}{lcccc}
     \toprule
     \textbf{Fault Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Support} \\ \midrule
-    Bearing Wear ($C_4$) & 1.00 & 1.00 & 1.00 & 96 \\
-    Vibration Anomaly ($C_7$) & 0.99 & 1.00 & 0.99 & 100 \\
-    Normal ($C_0$) & 0.87 & 0.97 & 0.92 & 1301 \\
-    Fuel Injection ($C_1$) & 0.57 & 0.21 & 0.30 & 102 \\ \midrule
-    \textbf{Macro Average} & \textbf{0.88} & \textbf{0.76} & \textbf{0.80} & \textbf{Sum: 2000} \\ \bottomrule
+    Normal ($C_0$) & 0.8759 & 0.9708 & 0.9209 & 1301 \\
+    Fuel Injection Fault ($C_1$) & 0.6176 & 0.2059 & 0.3088 & 102 \\
+    Cooling System Fault ($C_2$) & 0.8704 & 0.4700 & 0.6104 & 100 \\
+    Turbocharger Fault ($C_3$) & 0.8286 & 0.5979 & 0.6946 & 97 \\
+    Bearing Wear ($C_4$) & 1.0000 & 1.0000 & 1.0000 & 96 \\
+    Lubrication Oil Degradation ($C_5$) & 0.9596 & 0.9500 & 0.9548 & 100 \\
+    Air Intake Restriction ($C_6$) & 0.9524 & 0.9615 & 0.9569 & 104 \\
+    Vibration Anomaly ($C_7$) & 1.0000 & 1.0000 & 1.0000 & 100 \\ \midrule
+    Accuracy & --- & --- & 0.8900 & 2000 \\
+    Macro Average & 0.8881 & 0.7695 & 0.8058 & 2000 \\
+    Weighted Average & 0.8805 & 0.8900 & 0.8745 & 2000 \\ \bottomrule
     \end{tabular}
-    \caption{Classification Report (LightGBM)}
-    \label{tab:classification_report}
 \end{table}
+
+The final three rows of Table \ref{tab:classification_report} summarize model performance at the overall dataset level. Accuracy is reported as a single value because it measures only the proportion of all test samples that were classified correctly. By contrast, macro average and weighted average are reported separately for precision, recall, and F1-score because each of those metrics can be averaged across classes in different ways. The macro average gives equal importance to every class regardless of size, whereas the weighted average incorporates class support and therefore gives more influence to larger classes such as Normal. The fact that the weighted F1-score (0.8745) is higher than the macro F1-score (0.8058) indicates that the model performs more strongly on the more frequent classes than on some of the minority fault categories.
 \clearpage
 
 \subsection{Confusion Matrix Analysis}
-Figure \ref{fig:confusion_matrix} illustrates the confusion matrix, visually mapping the true fault classes against the model's predictions. The string of heavily populated diagonal cells confirms the model's high sensitivity for mechanical faults, while the off-diagonal elements expose where the model struggles with misclassification.
+Figure \ref{fig:confusion_matrix} presents the confusion matrix for the same test-set predictions. By definition, each cell shows how many samples belonging to a true class were assigned to a predicted class \cite{sklearn_confusion_matrix}. The strong concentration of counts along the main diagonal indicates that the model correctly classifies a large proportion of samples overall. This diagonal dominance is especially pronounced for Bearing Wear, Vibration Anomaly, Lubrication Oil Degradation, and Air Intake Restriction, confirming that these faults have comparatively distinctive sensor signatures.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\textwidth]{images/confusion_matrix.png}
@@ -33,12 +49,16 @@ Figure \ref{fig:confusion_matrix} illustrates the confusion matrix, visually map
     \label{fig:confusion_matrix}
 \end{figure}
 
-The specific misclassifications are concentrated in the thermodynamic faults (Injection, Cooling, Turbocharger). As seen in Table \ref{tab:classification_report}, Injection Faults ($C_1$) have a recall of only 21\%, often getting confused with "Normal" states due to subtle shifts in exhaust temperatures that are masked by engine load variations. Conversely, mechanical faults like Bearing Wear are detected with 100\% accuracy due to their distinct vibration signatures.
+The most important off-diagonal errors occur among the thermodynamic and pressure-related faults, particularly those involving Fuel Injection Fault, Cooling System Fault, and Turbocharger Fault. Notebook-based error inspection shows that \textbf{80 out of 102} Fuel Injection Fault samples were predicted as Normal, \textbf{51 out of 100} Cooling System Fault samples were predicted as Normal, and \textbf{39 out of 97} Turbocharger Fault samples were predicted as Normal. These results are consistent with the class-wise recalls reported in Table \ref{tab:classification_report}, namely 20.59\%, 47.00\%, and 59.79\% respectively. In contrast, Bearing Wear and Vibration Anomaly were classified without error on the test set.
+
+This confusion pattern has an important engineering interpretation. The classifier is highly reliable when faults produce strong and localized mechanical signatures, especially in vibration-related measurements. However, it is less reliable when faults manifest through more subtle temperature-pressure interactions that can overlap with normal operation under changing engine load. The confusion matrix therefore reinforces the broader conclusion that the present model is most effective as an early warning tool for mechanically expressive faults, while thermodynamic fault detection may require richer temporal features, additional domain-specific sensors, or hybrid modelling strategies.
 \clearpage
 
 \section{SHAP Explainability Analysis}
 \subsection{Global Feature Importance}
-The SHAP Beeswarm plot (Figure \ref{fig:shap_summary}) reveals the hierarchical importance of features. By aggregating the Shapley values across the entire test set, this plot provides a comprehensive overview of which specific operational parameters most significantly drive the model's diagnostic decisions.
+To complement the predictive metrics reported in Section 4.2, this section examines how the trained LightGBM model arrives at its diagnostic decisions. Explainability was implemented using SHAP (SHapley Additive exPlanations), a game-theoretic framework that attributes part of a model prediction to each input feature \cite{lundberg2017unified,lundberg2020trees}. In this project, \texttt{shap.TreeExplainer} was applied to the deployed LightGBM classifier because TreeSHAP is specifically designed for tree-based ensembles and provides computationally efficient feature-attribution values \cite{lundberg2020trees}. The explainability notebook confirmed that SHAP values were computed for the full held-out test set of \textbf{2000 samples}, across \textbf{18 features} and \textbf{8 output classes}, yielding a tensor of shape \texttt{(2000, 18, 8)} before class-wise reorganization.
+
+Global SHAP analysis helps answer two questions: which sensor variables influence the model most strongly across the dataset, and whether those influences are consistent with the physical behaviour of marine-engine faults. The beeswarm plot in Figure \ref{fig:shap_summary} summarizes the distribution of SHAP values across the test set, thereby showing not only which features matter most, but also whether high or low values of those features push predictions toward particular fault classes.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\textwidth]{images/shap_beeswarm.png}
@@ -46,63 +66,71 @@ The SHAP Beeswarm plot (Figure \ref{fig:shap_summary}) reveals the hierarchical 
     \label{fig:shap_summary}
 \end{figure}
 
-\textbf{Key Insight:} Different faults are driven by distinct features. \textit{Oil Pressure} and \textit{Vibration Z} are the top predictors for mechanical faults, while \textit{Air Pressure} dominates for Turbocharger faults.
+\textbf{Key Insight:} The notebook-based global SHAP ranking shows that the model relies most heavily on \textit{Oil Pressure}, \textit{Air Pressure}, \textit{Vibration Z}, \textit{Fuel Flow}, and \textit{Oil Temperature}. These results indicate that the model draws its diagnostic evidence from a mixture of lubrication, intake-pressure, vibration, load-related, and thermal variables rather than from a single subsystem alone.
+
 Top 5 Global Features:
 \begin{enumerate}
     \item Oil Pressure
     \item Air Pressure
     \item Vibration Z (Axial)
+    \item Fuel Flow
     \item Oil Temperature
-    \item Vibration Y (Lateral)
 \end{enumerate}
 
 \subsubsection{Reading the SHAP Beeswarm Plot}
-The beeswarm plot visualizes how each feature impacts model predictions across all test samples. Understanding its components is essential for interpreting the model's decision-making process:
+The beeswarm plot visualizes how each feature affects model predictions across all test samples. Its interpretation follows four main elements:
 
 \begin{enumerate}
-    \item \textbf{Y-axis (Features):} Features are ranked from top to bottom by global importance. The topmost feature has the highest average impact on predictions.
-    \item \textbf{X-axis (SHAP Value):} Represents the magnitude and direction of impact on the model output. Positive values (right side) push predictions toward a fault class, while negative values (left side) push toward normal operation.
-    \item \textbf{Color Encoding:} Red/pink dots indicate high feature values; blue dots indicate low feature values. This reveals \textit{how} feature values correlate with predictions.
-    \item \textbf{Dot Density:} The vertical spread shows the distribution of SHAP values across samples, indicating consistency of feature impact.
+    \item \textbf{Y-axis (features):} Features are ranked from top to bottom by mean absolute SHAP magnitude. The higher a feature appears, the greater its average influence on model output across the dataset.
+    \item \textbf{X-axis (SHAP value):} The horizontal position shows the direction and magnitude of impact on the model output for the class being visualized. Larger absolute values indicate stronger influence.
+    \item \textbf{Color encoding:} Red points indicate relatively high feature values and blue points indicate relatively low feature values. This helps reveal whether high or low sensor readings tend to push the model toward a class.
+    \item \textbf{Distribution of points:} The spread of dots reflects variability across samples. Narrow clusters indicate more consistent feature influence, whereas wide spreads suggest class-dependent or sample-dependent effects.
 \end{enumerate}
 
 \subsubsection{Detailed Feature Analysis}
-The top 5 features exhibit distinct patterns that explain the model's diagnostic capability:
+The top-ranked features exhibit patterns that are physically plausible in the context of marine-engine monitoring and are broadly consistent with the class-wise performance reported earlier:
 
-\textbf{1. Oil Pressure (Rank 1):} The wide horizontal spread indicates this feature is critical for multiple fault types. Low oil pressure (blue dots on the right) strongly predicts lubrication oil degradation ($C_5$), while high pressure (red dots on the left) correlates with normal operation. This aligns with the physical principle that oil pump failure or leakage directly reduces system pressure.
+\textbf{1. Oil Pressure (Rank 1):} Oil Pressure has the highest global SHAP magnitude, indicating that it influences the model across multiple classes. This is mechanically plausible because lubrication-related degradation directly affects system pressure and, by extension, frictional and thermal behaviour throughout the engine. Its prominence is also consistent with the model's strong performance on Lubrication Oil Degradation.
 
-\textbf{2. Air Pressure (Rank 2):} Low air pressure (blue dots clustered on the right) is the \textit{primary signature} for turbocharger faults ($C_3$). This is mechanically intuitive: turbocharger failure reduces boost pressure, starving the engine of air. The tight clustering of blue dots explains why the model can reliably detect this fault despite overall moderate performance.
+\textbf{2. Air Pressure (Rank 2):} Air Pressure is the second most influential global feature and is closely associated with intake and turbocharging behaviour. This aligns with the expectation that reduced boost or intake pressure should contribute strongly to the identification of Turbocharger Fault and Air Intake Restriction.
 
-\textbf{3. Vibration Z (Axial) (Rank 3):} High axial vibration (red dots on the right) is the \textit{definitive indicator} for bearing wear ($C_4$). The clear separation between red (fault) and blue (normal) dots explains the model's perfect 100\% F1-score on this class. Bearing degradation introduces shaft misalignment, manifesting as increased axial vibration.
+\textbf{3. Vibration Z (Axial) (Rank 3):} Vibration Z is a critical mechanical indicator and supports the near-perfect detection of Bearing Wear and Vibration Anomaly. Its high SHAP ranking is fully consistent with the classification results, where mechanically expressive faults were the easiest classes for the model to separate.
 
-\textbf{4. Oil Temperature \& 5. Vibration Y:} These secondary features provide contextual information. Oil temperature helps distinguish between lubrication faults (high temp due to friction) and cooling faults (high temp due to coolant failure). Vibration Y (lateral) complements Vibration Z for comprehensive mechanical health assessment.
+\textbf{4. Fuel Flow (Rank 4):} Fuel Flow appears among the top global features in the explainability notebook, indicating that the model uses operating-state and combustion-related information when distinguishing between normal operation and thermodynamic fault classes. This suggests that load-dependent behaviour is important even when the final decision is not driven by fuel-related variables alone.
+
+\textbf{5. Oil Temperature (Rank 5):} Oil Temperature provides thermal context and likely helps the model distinguish lubrication-related conditions from cooling-related abnormalities. Its importance is consistent with the broader observation that thermal variables matter, but are often more ambiguous than vibration-based mechanical indicators.
 
 \subsubsection{Feature-to-Fault Mapping}
-Table \ref{tab:feature_fault_mapping} summarizes the dominant feature signatures for each fault class, derived from SHAP value analysis.
+Table \ref{tab:feature_fault_mapping} summarizes the dominant feature signatures inferred from the notebook-based SHAP analysis and the observed sensor-behaviour patterns. The table should be interpreted as an explainability summary rather than as a strict one-feature-to-one-fault rule, since several classes depend on interacting signals rather than on a single sensor alone.
 
-\begin{table}[h]
+\begin{table}[H]
     \centering
-    \begin{tabular}{lll}
-    \toprule
-    \textbf{Fault Class} & \textbf{Primary Feature(s)} & \textbf{Signature Pattern} \\ \midrule
-    Bearing Wear ($C_4$) & Vibration Z, Vibration Y & High vibration (red) \\
-    Turbocharger ($C_3$) & Air Pressure & Low pressure (blue) \\
-    Lubrication Oil ($C_5$) & Oil Pressure, Oil Temp & Low pressure + High temp \\
-    Vibration Anomaly ($C_7$) & Vibration X, Y, Z & High multi-axis vibration \\
-    Fuel Injection ($C_1$) & Exhaust Temp (weak) & Overlapping patterns \\
-    Cooling System ($C_2$) & Oil Temp, Exhaust Temp & High temp (ambiguous) \\ \bottomrule
-    \end{tabular}
     \caption{Feature-to-Fault Mapping Based on SHAP Analysis}
     \label{tab:feature_fault_mapping}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Fault Class} & \textbf{Primary Feature(s)} & \textbf{Signature Pattern} \\ \midrule
+    Bearing Wear ($C_4$) & Vibration Z, Vibration Y & Elevated vibration response \\
+    Turbocharger Fault ($C_3$) & Air Pressure & Reduced intake/boost pressure \\
+    Lubrication Oil Degradation ($C_5$) & Oil Pressure, Oil Temperature & Low pressure with thermal rise \\
+    Vibration Anomaly ($C_7$) & Vibration X, Vibration Y, Vibration Z & High multi-axis vibration \\
+    Fuel Injection Fault ($C_1$) & Fuel Flow, exhaust-temperature variables & Weak or overlapping combustion-related patterns \\
+    Cooling System Fault ($C_2$) & Oil Temperature, exhaust-temperature variables & Elevated thermal pattern with ambiguity \\ \bottomrule
+    \end{tabularx}
+    \normalsize
 \end{table}
 
-\textbf{Critical Observation:} The table reveals why mechanical faults (Bearing Wear, Vibration Anomaly) achieve near-perfect detection (F1 $>$ 0.99) while thermodynamic faults (Fuel Injection, Cooling) struggle (F1 $<$ 0.65). Mechanical faults exhibit \textit{distinct, non-overlapping} feature signatures (e.g., high vibration is unambiguous), whereas thermodynamic faults rely on temperature features that overlap significantly with normal high-load operation. This insight directly informs the recommendation for ensemble methods in Chapter 5.
+\clearpage
+
+The SHAP results help explain the performance asymmetry observed in Section 4.2. Mechanical faults such as Bearing Wear and Vibration Anomaly are associated with clearer and more distinctive vibration signatures, which makes them easier for the model to separate. By contrast, Fuel Injection Fault and Cooling System Fault depend more heavily on combustion and thermal variables whose behaviour overlaps with normal operating changes. This overlap helps explain why thermodynamic classes show lower recall and F1-scores despite the model's strong overall performance.
 
 \subsection{Local Interpretation (Per-Prediction SHAP Ranking)}
-To validate individual predictions, the deployed system surfaces per-prediction SHAP values as a ranked feature-importance view. Rather than rendering a full force plot in the dashboard, the current implementation exposes the most influential features for the predicted class so that the operator can quickly identify which sensor readings are pushing the decision toward the reported fault condition.
+Global explanations describe overall model behaviour, but operational use also requires sample-level interpretation. For this reason, the deployed system surfaces per-prediction SHAP values as a ranked feature-importance view. In the explainability notebook, local explanations were demonstrated using SHAP waterfall plots for selected test samples, while the deployed dashboard exposes the same logic in a more compact ranked form for engineering use. Rather than rendering a full interactive force plot in the frontend, the current implementation highlights the most influential features for the predicted class so that the operator can quickly identify which sensor readings are pushing the decision toward the reported fault condition.
+
 \begin{figure}[H]
     \centering
-    \fbox{\begin{minipage}{1.0\textwidth}
+    \fbox{\begin{minipage}{0.98\textwidth}
         \centering
         \vspace{1cm}
         \includegraphics[width=0.85\textwidth]{images/shap_bar.png} \\
@@ -112,12 +140,16 @@ To validate individual predictions, the deployed system surfaces per-prediction 
     \label{fig:shap_force}
 \end{figure}
 
+This local ranking is important from a decision-support perspective. It allows a marine engineer to move beyond the predicted label alone and inspect the sensor-level reasons behind that prediction. For example, if a sample is classified as Bearing Wear and the largest positive contributors are vibration-related variables, the prediction is more easily reconciled with known mechanical behaviour. Conversely, if a thermodynamic fault prediction is supported by weaker or conflicting feature contributions, the explanation can alert the operator to treat the prediction more cautiously and verify the condition through further inspection. In this way, local SHAP interpretation strengthens both transparency and human trust in the deployed XPM system.
+
 \section{Statistical Report}
-This section summarizes the comparative modelling statistics captured in an exploratory notebook where we compared various machine learning models. In line with the alignment concerns documented in the repository fact check, these results are presented as \textit{experimental benchmarking results} and not as the exact configuration deployed in the current FastAPI + React application. The deployed application uses the 18-sensor LightGBM pipeline discussed earlier in this chapter, whereas the exploratory notebook expands the feature space and evaluates additional model families.
+This section presents supplementary statistical benchmarking results derived from an experimental notebook. These results are included to provide broader comparative evidence on how alternative machine-learning models and expanded feature-engineering strategies behaved during experimentation. However, they should be interpreted carefully. They do \textit{not} represent the exact model configuration deployed in the final FastAPI + React application discussed elsewhere in this report. The deployed system remains the 18-feature LightGBM pipeline evaluated in Sections 4.2 and 4.3, whereas the notebook used for this statistical comparison explores a different experimental branch with a wider engineered feature space, multiple model families, and additional optimization steps.
+
+It is also important to note that the class naming convention in the Experimental Notebook differs from the naming adopted in Chapters 3 and 4 of this report. For example, the notebook uses labels such as \textit{Cylinder Pressure Loss}, \textit{Exhaust Gas Overheating}, \textit{Bearing/Vibration}, \textit{Turbocharger Failure}, and \textit{Mixed Fault}, whereas the main report uses labels such as \textit{Cooling System Fault}, \textit{Turbocharger Fault}, \textit{Bearing Wear}, \textit{Vibration Anomaly}, and \textit{Air Intake Restriction}. For that reason, the benchmark tables in this section should be read as exploratory modelling evidence rather than as a direct continuation of the deployed-classification results reported earlier.
 
 \begin{table}[H]
     \centering
-    \caption{Baseline benchmark results from \texttt{AIMS Model Comparison.ipynb} using the exploratory engineered-feature pipeline}
+    \caption{Baseline benchmark results from the Experimental Notebook using the exploratory engineered-feature pipeline}
     \label{tab:statistical_baseline}
     \resizebox{\textwidth}{!}{%
     \begin{tabular}{lcccc}
@@ -133,7 +165,9 @@ This section summarizes the comparative modelling statistics captured in an expl
     }
 \end{table}
 
-The baseline benchmark indicates that XGBoost produced the highest overall accuracy and weighted F1-score in the exploratory notebook, while LightGBM achieved the highest macro F1-score among the two tree-boosting models. This is an important distinction: XGBoost performed best on aggregate classification metrics, but LightGBM retained a slightly stronger balance across classes when macro averaging is emphasized.
+Table \ref{tab:statistical_baseline} summarizes the baseline benchmark comparison reported in the Experimental Notebook. Among the tested baseline models, \textbf{XGBoost} achieved the strongest overall aggregate performance, with an accuracy of \textbf{0.8805}, weighted F1-score of \textbf{0.8614}, and mean cross-validation F1-score of \textbf{0.8615}. By contrast, the baseline LightGBM model achieved a slightly lower overall accuracy and weighted F1-score, but retained a comparable macro F1-score of \textbf{0.7915}. This comparison suggests that, within the exploratory engineered-feature pipeline, XGBoost provided the strongest general-purpose baseline, while LightGBM remained competitive when class balance was considered.
+
+The broader pattern in Table \ref{tab:statistical_baseline} is also informative. Tree-based ensemble methods clearly outperformed the simpler linear and distance-based baselines, which is consistent with the nonlinear and interacting nature of marine-engine sensor data. Logistic Regression and SVM produced noticeably lower aggregate performance, while Random Forest and KNN performed reasonably well but still fell short of the boosting-based models. In statistical terms, this indicates that the exploratory task benefitted from models capable of capturing more complex decision boundaries within the engineered feature space.
 
 \begin{table}[H]
     \centering
@@ -151,41 +185,69 @@ The baseline benchmark indicates that XGBoost produced the highest overall accur
     \normalsize
 \end{table}
 
-The optimization study expanded the exploratory feature space from 39 predictors to 119 predictors by adding engineered and rolling time-series descriptors, then balanced the training set with SMOTE. The resulting pattern is statistically informative. The optimized variants did not surpass the baseline XGBoost in overall weighted F1-score, but they improved the difficult Fuel Injection class recall from 13.0\% to 25.5\% for XGBoost and to 19.6\% for LightGBM. This supports the broader interpretation that temporal and synthetic-balancing strategies may help minority thermodynamic faults, even when they do not improve every aggregate performance metric.
+Table \ref{tab:statistical_optimized} reports the optimization study from the same notebook after expanding the exploratory feature space from 39 predictors to 119 predictors through engineered and rolling time-series descriptors, followed by class balancing with SMOTE. The statistical pattern that emerges is important. The optimized variants did not surpass the baseline XGBoost model in either accuracy or weighted F1-score, but they produced modest gains in minority-class balance, particularly for Fuel Injection detection. In the notebook output, Fuel Injection recall improved from \textbf{13.0\%} under baseline XGBoost to \textbf{25.5\%} under tuned XGBoost with SMOTE and time-series features, while the corresponding optimized LightGBM variant reached \textbf{19.6\%}.
+
+This result highlights a meaningful trade-off between overall aggregate performance and minority-fault sensitivity. The baseline XGBoost configuration remained the strongest model in terms of overall accuracy and weighted F1-score. However, the optimized XGBoost variant achieved the highest macro F1-score (\textbf{0.7950}) among the compared notebook variants and substantially improved recall for the most difficult fault class. In other words, the additional feature engineering and resampling strategy helped the models become more balanced across classes, even though it did not produce the best global performance on the full test distribution.
+
+At the same time, the notebook results also suggest caution in overinterpreting these optimization gains. The experimental pipeline introduces substantially greater complexity through feature expansion, rolling descriptors, and synthetic balancing, and the notebook itself reports very high cross-validation scores relative to held-out test performance. This raises the possibility that some of the apparent gains may reflect sensitivity to the engineered representation or SMOTE-generated patterns rather than a uniformly stronger generalizable model. For this reason, the benchmarking results are best interpreted as evidence that temporal-style feature engineering and class-balancing methods may help difficult thermodynamic fault classes, rather than as justification for replacing the deployed LightGBM system presented earlier in this chapter.
 
 \section{System Deployment and Dashboard}
-To validate the practical applicability of the XPM system, a full-stack prototype was developed and deployed in a simulated edge environment. The system architecture is designed to support real-time inference on vessels with limited connectivity.
+To assess whether the proposed XPM approach can function as a practical engineering decision-support tool rather than only as an offline notebook experiment, the trained model was integrated into a working full-stack prototype and deployed in a simulated edge-computing environment. The deployment stage is important because predictive-maintenance systems for marine applications must operate close to the machinery, provide timely interpretation of sensor readings, and remain usable even when continuous cloud connectivity is not guaranteed. For that reason, this project emphasized local inference, lightweight service separation, and direct presentation of explainability outputs to the user.
+
+In implementation terms, the deployed prototype combines a FastAPI backend, a React-based dashboard frontend, serialized model artifacts exported from the notebooks, and an optional ESP32-based live sensor simulator. This arrangement makes it possible to move from a trained academic model to an operational workflow in which sensor readings are submitted, preprocessed, classified, explained, and displayed through a single interface. The deployment therefore serves as a proof of concept for how the developed model could be embedded within an onboard monitoring stack.
 
 \subsection{Deployment Architecture}
-The deployment architecture leverages an edge computing model where data processing and inference occur locally on the vessel. This approach minimizes bandwidth usage and ensures functionality even when satellite connection is intermittent. 
+Figure \ref{fig:deployment_architecture} summarizes the deployment architecture adopted in the prototype. The architecture follows an edge-oriented pattern in which the main inference services are hosted locally, close to the data source. This choice is appropriate for maritime operations because it reduces dependence on external connectivity and avoids the need to stream raw sensor data continuously to a remote cloud service before a diagnostic decision can be produced.
 
 The system consists of three core layers:
 \begin{enumerate}
-    \item \textbf{Sensor Layer}: Captures data from 18 sensors (thermal, pressure, vibration) at a sampling rate of 1 Hz.
-    \item \textbf{Edge AI Node}: Hosts the FastAPI backend and the trained LightGBM model. It performs data preprocessing, inference, and per-prediction SHAP computation locally, providing low-latency decision support without requiring continuous cloud connectivity.
-    \item \textbf{Presentation Layer}: A React-based dashboard that provides immediate visual feedback to marine engineers.
+    \item \textbf{Sensor Layer}: Supplies the 18 input variables used throughout the project, covering engine speed, load, fuel flow, air-path behaviour, lubrication condition, tri-axial vibration, and cylinder-specific pressure and exhaust temperature measurements. In the current prototype, these readings can be entered manually through the dashboard or pushed from an ESP32 simulator that posts structured JSON payloads to the backend.
+    \item \textbf{Edge AI Node}: Hosts the FastAPI application together with the exported scaler, the trained LightGBM classifier, and the SHAP explainer object. When a reading is submitted, this layer validates the payload, applies the saved preprocessing pipeline, generates class probabilities, computes the feature-attribution values for the predicted class, and returns the result through a REST interface.
+    \item \textbf{Presentation Layer}: Provides a React dashboard through which a user can inspect incoming sensor values, request fault analysis, view the predicted operating condition and class probabilities, inspect SHAP-based explanations, and export a diagnostic report.
 \end{enumerate}
 
-\subsection{Dashboard Interface}
-The user interface, shown in Figure \ref{fig:dashboard_main}, is designed for clarity and rapid decision-making, actively translating complex, high-dimensional predictive data into an accessible, situational-awareness format for on-board engineering personnel. Key features include:
+The implemented request flow is straightforward but important from a systems perspective. A sensor sample is first received either through the form interface or the live-ingestion endpoint. The backend then reuses the exact preprocessing artifacts produced during model development, thereby preserving methodological consistency between training-time data preparation and deployment-time inference. After prediction, the same service returns both the class probabilities and the SHAP explanation values required by the dashboard. This means that the deployed application does not treat explainability as a separate offline analysis step; instead, explanation is integrated directly into routine prediction output.
 
-\begin{enumerate}
-    \item \textbf{Real-time Status}: Displays the current operating condition (Normal vs. Fault) with a confidence score.
-    \item \textbf{Latest Sensor Feed}: Polls the most recent ESP32 sensor reading and allows the operator to immediately analyze the latest sample.
-    \item \textbf{Explainability Panel}: Presents a ranked SHAP feature-importance view for the current prediction, highlighting which specific sensors are driving the predicted fault.
-\end{enumerate}
+The prototype also includes two deployment features that strengthen its practical relevance. First, the backend exposes dedicated endpoints for live sensor ingestion and retrieval of the most recent reading, which allows the dashboard to operate with a continuously updated data source rather than with static test inputs only. Second, report generation is integrated into the same application stack, enabling a prediction instance to be converted into a structured PDF summary for engineering review. Although the present implementation stores only the latest sensor packet in memory and does not yet provide historical persistence, it nevertheless demonstrates a coherent end-to-end deployment path from sensor acquisition to interpretable fault output.
 
-% TODO: User to insert Dashboard Screenshot
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{images/dashboard_screenshot.png}
+    \includegraphics[width=1\textwidth]{images/Three-Layer System Architecture.png}
+    \caption{Three-layer deployment architecture of the XPM prototype}
+    \label{fig:deployment_architecture}
+\end{figure}
+
+\subsection{Dashboard Interface}
+The dashboard shown in Figure \ref{fig:dashboard_main} translates the backend outputs into a form that is more useful for operational interpretation. From an academic standpoint, the interface is not merely cosmetic; it demonstrates how multiclass predictions and feature-attribution results can be organized into a human-readable decision-support view. The design emphasizes rapid situational awareness by combining raw sensor context, diagnostic output, and explanation within the same screen.
+
+Several interface functions are particularly relevant to the project objectives:
+
+\begin{enumerate}
+    \item \textbf{Prediction Display}: Presents the predicted fault class together with the probability distribution across all eight operating conditions, allowing the user to distinguish high-confidence diagnoses from more ambiguous cases.
+    \item \textbf{Sensor-State Visualization}: Displays the current 18-variable engine snapshot and a health-oriented radar view so that the diagnostic result can be considered alongside the measured operating state.
+    \item \textbf{Live Data Handling}: Supports retrieval of the most recent sensor sample received from the ESP32 simulator, enabling the same dashboard to be used for both manually entered and live-streamed observations.
+    \item \textbf{Explainability View}: Ranks SHAP feature contributions for the current prediction so that the user can identify which variables most strongly pushed the classifier toward the reported fault condition.
+    \item \textbf{Maintenance Support Output}: Extends the prediction workflow beyond classification by allowing the generated diagnostic context to be turned into maintenance-oriented recommendations and a printable report.
+\end{enumerate}
+
+This interface design is especially important for an explainable predictive-maintenance system. A conventional dashboard that reports only a fault label and confidence score would still leave the engineer with limited evidence about why the alert was produced. In contrast, the present dashboard keeps the operator closer to the reasoning pathway of the model by showing the relative contribution of the sensor variables associated with a given decision. As a result, the deployment prototype supports the central academic argument of the project: interpretable machine-learning output is more actionable for engineering maintenance decisions than a black-box prediction alone.
+
+\clearpage
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.88\textheight,keepaspectratio]{images/dashboard_screenshot.png.png}
     \caption{Real-time Predictive Maintenance Dashboard}
     \label{fig:dashboard_main}
 \end{figure}
+\clearpage
 
 \section{Discussion}
-The proposed XPM system demonstrates that Gradient Boosting Machines can achieve extremely high reliability for mechanical faults (100\% F1 for Bearing Wear) but struggle with subtle thermodynamic deviations (30\% F1 for Injection Faults). Feature importance analysis confirms that mechanical faults (Bearing Wear, Vibration Anomaly) are characterized by distinct, high-magnitude signal deviations in the vibration spectrum (X, Y, Z axes). These features exhibit clear separability in the feature space, allowing LightGBM to construct robust decision boundaries with minimal error. In contrast, thermodynamic faults such as Fuel Injection and Cooling System failures rely on temperature and pressure variations that often overlap with normal engine load fluctuations. The current model, utilizing static snapshots of sensor data, struggles to disentangle these subtle shifts from legitimate operational transients.
+The results show that the proposed XPM system is strongest when the fault condition produces clear mechanical signatures. The deployed LightGBM classifier achieved an overall accuracy of 0.8900 and a macro F1-score of 0.8058 on the held-out test set, which indicates that the model performs reasonably well across the full class set rather than only on the dominant Normal class. The class-wise results, however, show a more nuanced picture. Bearing Wear and Vibration Anomaly were identified with perfect F1-scores, while Lubrication Oil Degradation and Air Intake Restriction also achieved high values. In contrast, Fuel Injection Fault remained the most difficult class, with recall of only 20.59\%. This pattern suggests that the model is highly effective when the fault alters vibration or other clearly separable measurements, but less reliable when the abnormality appears as a subtle thermodynamic shift.
 
-This limitation suggests that temporal context is critical for thermodynamic diagnostics. Future iterations of the system should incorporate time-series models, such as Long Short-Term Memory (LSTM) networks or Gated Recurrent Units (GRU), to capture the rate of change ($\Delta T / \Delta t$) rather than absolute values. This would likely improve the sensitivity to developing faults that manifest as slow thermal drifts.
+From an engineering perspective, this behaviour is expected. Mechanical faults tend to produce more distinctive sensor responses, especially in the vibration channels, so the classifier can learn compact decision boundaries with limited overlap between classes. Thermodynamic faults such as Fuel Injection Fault, Cooling System Fault, and Turbocharger Fault are harder to isolate because their effects often resemble ordinary operating variation under changing load. In other words, a static snapshot of sensor values may be sufficient to distinguish strong mechanical anomalies, but it is less expressive for faults that evolve gradually or only become visible through trends over time.
 
-The integration of SHAP values is crucial here because it allows the operator to see \textit{which} features are driving a prediction and when the model is uncertain. The deployment of the XPM dashboard highlights the practical value of explainability in a maritime context. By presenting ranked SHAP feature contributions alongside risk probabilities, the system transitions from a black-box alert to a decision-support tool. For ambiguous cases like Injection Faults, conflicting feature contributions can act as a warning sign for the operator to conduct a manual inspection, effectively keeping the human expert in the loop. This hybrid approach—combining automated high-precision mechanical diagnostics with human-verified thermodynamic insights—offers a pragmatic path toward safer autonomous vessel operations.
+The exploratory benchmarking results reported earlier in the chapter reinforce this interpretation. The engineered-feature and SMOTE-based experiments improved minority-class sensitivity in some cases, particularly for Fuel Injection recall, but they did not consistently outperform the deployed LightGBM configuration on overall accuracy and weighted F1-score. This indicates a practical trade-off between global classification performance and minority-class balance. For the present project, the deployed model was therefore retained as the operational prototype, while the exploratory results are best treated as evidence that richer temporal features may help address the harder thermodynamic classes.
+
+SHAP-based explainability is central to the value of the proposed system because it turns the model output into a form that can be reviewed by an engineer. Rather than reporting only a fault label, the dashboard highlights which sensors most influenced the prediction, allowing the user to relate the result back to engine behaviour. This is particularly useful when the predicted class is uncertain or when competing sensor contributions point in different directions. In such cases, the explanation can support a manual inspection rather than encouraging blind reliance on the classifier.
+
+The deployment prototype therefore demonstrates more than predictive accuracy; it demonstrates a usable diagnostic workflow. The backend, dashboard, and live-ingestion endpoints show how the trained model can be integrated into a local monitoring stack, while the dedicated dashboard page presents the prediction and explanation in a format suitable for quick review. For this reason, the project supports the broader argument that predictive maintenance systems for marine diesel engines should not be evaluated only by accuracy, but also by interpretability, deployment practicality, and the extent to which they assist human decision-making. A natural extension of this work would be to incorporate temporal modelling, such as rolling-window features or sequence-based neural networks, to improve sensitivity to slowly developing faults.

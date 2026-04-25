@@ -1,25 +1,195 @@
-\chapter{Code Implementation}
-\label{app:code}
+\chapter{Appendices}
+\label{chap:appendices}
 
-\section{SMOTE Implementation}
-\label{sec:smote_code}
+\section{Introduction}
+This appendix provides supplementary material that supports the methodological and implementation choices presented in the main body of the Project Report. The purpose of the appendix is to improve transparency, reproducibility, and technical clarity by documenting the dataset structure, fault-label mapping, deployed feature order, exported model artifacts, and the application endpoints used in the prototype system. These materials are included here rather than in the main chapters so that the report remains academically focused while still preserving sufficient implementation detail for verification.
 
-The following Pseudo-code demonstrates the implementation of the SMOTE used to address class imbalance in the training dataset.
+\section{Dataset and Fault-Class Reference}
+The dataset used throughout this study is stored locally . As verified during project analysis, the CSV file contains \textbf{10,000 observations} and \textbf{20 columns}, comprising one timestamp field, eighteen numerical sensor variables, and one target label column (\texttt{Fault\_Label}). Table \ref{tab:appendix_fault_mapping} summarizes the class labels used consistently in the notebooks, backend artifacts, and deployed application.
 
-\begin{lstlisting}[language=Python, caption=SMOTE Implementation with Detailed Comments]
-from imblearn.over_sampling import SMOTE
+\begin{table}[H]
+    \centering
+    \caption{Fault-class mapping used in the dataset and deployed system}
+    \label{tab:appendix_fault_mapping}
+    \begin{tabular}{clc}
+    \toprule
+    \textbf{Class ID} & \textbf{Fault Class} & \textbf{Dataset Count} \\ \midrule
+    0 & Normal & 6507 \\
+    1 & Fuel Injection Fault & 509 \\
+    2 & Cooling System Fault & 498 \\
+    3 & Turbocharger Fault & 488 \\
+    4 & Bearing Wear & 481 \\
+    5 & Lubrication Oil Degradation & 499 \\
+    6 & Air Intake Restriction & 519 \\
+    7 & Vibration Anomaly & 499 \\ \bottomrule
+    \end{tabular}
+\end{table}
 
-# Initialize SMOTE with automatic balancing strategy
-# 'auto' means: balance all minority classes to match the majority class count
-# random_state=42 ensures reproducibility (same synthetic samples each run)
-smote = SMOTE(sampling_strategy='auto', random_state=42)
-# Apply SMOTE ONLY to training data to prevent data leakage
-# fit_resample() performs two operations:
-#   1. fit: Learns the structure of minority classes (finds neighbors)
-#   2. resample: Generates synthetic samples and returns balanced dataset
-X_train_resampled, y_train_resampled = smote.fit_resample(X_train, y_train)
-# After SMOTE:
-# - X_train_resampled: Training features with added synthetic minority samples
-# - y_train_resampled: Corresponding labels (now balanced across all classes)
-# - Test set (X_test, y_test) remains unchanged (no synthetic data in evaluation)
+The class distribution shown in Table \ref{tab:appendix_fault_mapping} confirms the heavy dominance of the Normal class and therefore justifies the use of stratified splitting and SMOTE in the preprocessing workflow discussed in Chapter 3.
+
+\section{Deployed Feature Set}
+The deployed LightGBM pipeline uses the eighteen sensor variables listed in Table \ref{tab:appendix_feature_list}. This order is important because the saved preprocessor, trained classifier, and SHAP explainer all expect the same feature arrangement during inference.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Ordered feature list used by the deployed prediction pipeline}
+    \label{tab:appendix_feature_list}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{No.} & \textbf{Feature Name} & \textbf{Diagnostic Relevance} \\
+    \midrule
+1 & \texttt{Shaft\_RPM} & Rotational operating state of the engine \\
+2 & \texttt{Engine\_Load} & Duty condition under which other variables must be interpreted \\
+3 & \texttt{Fuel\_Flow} & Fuel-delivery and combustion-demand indicator \\
+4 & \texttt{Air\_Pressure} & Intake-air and turbocharging condition indicator \\
+5 & \texttt{Ambient\_Temp} & Environmental context for thermal interpretation \\
+6 & \texttt{Oil\_Temp} & Lubrication-system thermal state \\
+7 & \texttt{Oil\_Pressure} & Lubrication-system pressure condition \\
+8 & \texttt{Vibration\_X} & Mechanical vibration response in the X axis \\
+9 & \texttt{Vibration\_Y} & Mechanical vibration response in the Y axis \\
+10 & \texttt{Vibration\_Z} & Mechanical vibration response in the Z axis \\
+11 & \texttt{Cylinder1\_Pressure} & Cylinder-specific combustion and compression indicator \\
+12 & \texttt{Cylinder1\_Exhaust\_Temp} & Cylinder-specific exhaust thermal condition \\
+13 & \texttt{Cylinder2\_Pressure} & Cylinder-specific combustion and compression indicator \\
+14 & \texttt{Cylinder2\_Exhaust\_Temp} & Cylinder-specific exhaust thermal condition \\
+15 & \texttt{Cylinder3\_Pressure} & Cylinder-specific combustion and compression indicator \\
+16 & \texttt{Cylinder3\_Exhaust\_Temp} & Cylinder-specific exhaust thermal condition \\
+17 & \texttt{Cylinder4\_Pressure} & Cylinder-specific combustion and compression indicator \\
+18 & \texttt{Cylinder4\_Exhaust\_Temp} & Cylinder-specific exhaust thermal condition \\
+    \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Reproducibility Summary}
+To support reproducibility, the project stores the main machine-learning artifacts generated from the notebook workflow in the backend artifact directory. These files are loaded by the FastAPI application at startup and reused during inference. Table \ref{tab:appendix_artifacts} summarizes the principal exported assets.
+
+\begin{table}[H]
+    \centering
+    \caption{Primary exported artifacts used by the deployed system}
+    \label{tab:appendix_artifacts}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Artifact} & \textbf{Format} & \textbf{Purpose} \\ \midrule
+    \texttt{lgbm\_model.pkl} & Pickle & Trained LightGBM multiclass classifier \\
+    \texttt{preprocessor.pkl} & Pickle & Fitted \texttt{StandardScaler} used for feature normalization \\
+    \texttt{shap\_explainer.pkl} & Pickle & Saved SHAP explainer for prediction explanation \\
+    \texttt{feature\_importance.csv} & CSV & Exported feature-importance reference from model analysis \\
+    Scaled train/test arrays & NumPy & Stored transformed input matrices for reproducibility checks \\
+    Train/test label arrays & NumPy & Stored target arrays for evaluation and verification \\
+    Balanced training arrays & NumPy & Balanced training data exported after SMOTE \\
+    \bottomrule
+    \end{tabularx}
+\end{table}
+
+The reproducibility logic of the pipeline can be summarized as follows:
+\begin{enumerate}
+    \item The full dataset is first split into training and testing subsets using an 80/20 stratified partition.
+    \item The \texttt{StandardScaler} is fitted on the training data only and then applied to both subsets.
+    \item SMOTE is applied only to the scaled training subset in order to reduce class imbalance without contaminating the test set.
+    \item The trained LightGBM model, fitted scaler, and SHAP explainer are serialized and reused during backend inference.
+\end{enumerate}
+
+This appendix-level summary is useful because it ties the methodological narrative in Chapter 3 directly to the implementation state of the deployed prototype.
+
+\section{Prototype API Reference}
+The deployed prototype exposes a small set of backend endpoints that support data ingestion, prediction, recommendation generation, and report export. These are summarized in Table \ref{tab:appendix_api}.
+
+\begin{table}[H]
+    \centering
+    \caption{Primary FastAPI endpoints used by the prototype}
+    \label{tab:appendix_api}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Endpoint} & \textbf{Method} & \textbf{Function} \\ \midrule
+    \texttt{/} & GET & Health-check endpoint confirming that the API is running \\
+    Sensor-ingest endpoint & POST & Accepts a validated sensor payload and stores the most recent reading \\
+    Sensor-latest endpoint & GET & Returns the most recent ingested sensor reading and receipt timestamp \\
+    \texttt{/predict} & POST & Applies preprocessing, multiclass fault prediction, and SHAP explanation \\
+    \texttt{/recommend} & POST & Generates maintenance-oriented recommendations from the prediction context \\
+    \texttt{/report} & POST & Produces a PDF diagnostic report from the prediction result and sensor snapshot \\
+    \bottomrule
+    \end{tabularx}
+\end{table}
+
+The API design is intentionally lightweight because the project emphasizes local inference and practical integration with a dashboard-oriented monitoring workflow rather than large-scale distributed infrastructure.
+
+\section{Example Inference Payload}
+Table \ref{tab:appendix_payload_fields} documents the fields expected by the prediction endpoint. All eighteen values are numeric and correspond directly to the deployed feature set listed earlier in this appendix.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Core fields expected by the prediction request payload}
+    \label{tab:appendix_payload_fields}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Payload Field} & \textbf{Type} & \textbf{Description} \\
+    \midrule
+\texttt{Shaft\_RPM} & Float & Shaft rotational speed \\
+\texttt{Engine\_Load} & Float & Engine loading percentage or normalized load input \\
+\texttt{Fuel\_Flow} & Float & Fuel consumption or delivery reading \\
+\texttt{Air\_Pressure} & Float & Intake-air pressure reading \\
+\texttt{Ambient\_Temp} & Float & Ambient temperature reading \\
+\texttt{Oil\_Temp} & Float & Lubricating oil temperature \\
+\texttt{Oil\_Pressure} & Float & Lubricating oil pressure \\
+\texttt{Vibration\_X} & Float & Vibration reading on the X axis \\
+\texttt{Vibration\_Y} & Float & Vibration reading on the Y axis \\
+\texttt{Vibration\_Z} & Float & Vibration reading on the Z axis \\
+\texttt{Cylinder1\_Pressure} & Float & Cylinder 1 pressure \\
+\texttt{Cylinder1\_Exhaust\_Temp} & Float & Cylinder 1 exhaust temperature \\
+\texttt{Cylinder2\_Pressure} & Float & Cylinder 2 pressure \\
+\texttt{Cylinder2\_Exhaust\_Temp} & Float & Cylinder 2 exhaust temperature \\
+\texttt{Cylinder3\_Pressure} & Float & Cylinder 3 pressure \\
+\texttt{Cylinder3\_Exhaust\_Temp} & Float & Cylinder 3 exhaust temperature \\
+\texttt{Cylinder4\_Pressure} & Float & Cylinder 4 pressure \\
+\texttt{Cylinder4\_Exhaust\_Temp} & Float & Cylinder 4 exhaust temperature \\
+    \bottomrule
+    \end{tabularx}
+\end{table}
+
+\noindent An illustrative JSON request is shown below for completeness.
+
+\begin{lstlisting}[language=Python, caption={Illustrative JSON payload for the prediction endpoint}]
+{
+  "Shaft_RPM": 720.0,
+  "Engine_Load": 78.5,
+  "Fuel_Flow": 145.2,
+  "Air_Pressure": 2.85,
+  "Ambient_Temp": 31.0,
+  "Oil_Temp": 87.4,
+  "Oil_Pressure": 3.95,
+  "Vibration_X": 1.12,
+  "Vibration_Y": 1.36,
+  "Vibration_Z": 2.41,
+  "Cylinder1_Pressure": 71.5,
+  "Cylinder1_Exhaust_Temp": 342.0,
+  "Cylinder2_Pressure": 70.8,
+  "Cylinder2_Exhaust_Temp": 345.6,
+  "Cylinder3_Pressure": 72.1,
+  "Cylinder3_Exhaust_Temp": 340.4,
+  "Cylinder4_Pressure": 71.2,
+  "Cylinder4_Exhaust_Temp": 344.2
+}
 \end{lstlisting}
+
+\section{Implementation Excerpt}
+Algorithm \ref{lst:appendix_prediction_logic} summarizes the core inference logic used by the deployed backend. The excerpt is presented here because it directly connects the academic methodology to the executable prototype while remaining concise enough for a project report appendix.
+
+\begin{lstlisting}[language=Python, caption={Simplified deployed prediction logic}, label={lst:appendix_prediction_logic}]
+# 1. Receive validated 18-feature sensor input
+# 2. Convert input to a dataframe using the fixed feature order
+# 3. Apply the saved StandardScaler
+# 4. Run LightGBM prediction and class-probability estimation
+# 5. Compute SHAP values for the same transformed sample
+# 6. Extract SHAP values corresponding to the predicted class
+# 7. Return:
+#    - predicted fault label
+#    - class probabilities
+#    - feature-level SHAP contributions
+\end{lstlisting}
+
+\section{Appendix Summary}
+Overall, this appendix strengthens the report by documenting the supporting technical details behind the proposed XPM system without overloading the main chapters. It also provides an audit trail showing how the dataset, preprocessing pipeline, trained artifacts, backend services, and explainability outputs fit together as one academically defensible prototype system.

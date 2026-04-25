@@ -1,39 +1,66 @@
 \chapter{Conclusion and Recommendations}
 \label{chap:conclusion}
 
+\section{Introduction}
+This chapter concludes the Project Report by synthesizing the main findings of the study, relating them back to the project objectives, and outlining recommendations arising from the developed system. The chapter also highlights the principal limitations of the present work and identifies realistic directions for future improvement. In an academic context, this conclusion is not only a summary of what was built, but also an evaluation of what the project demonstrates, where it performs well, and where caution is required in interpreting the results.
+
 \section{Conclusion}
-This study successfully designed, simulated, and evaluated an XPM system tailored for marine diesel engines. Addressing the critical industry need to transition from reactive to predictive maintenance strategies, the developed system leverages LightGBM and SHAP to provide accurate fault diagnosis with transparent decision-making support.
+The aim of this project was to design and simulate an explainable machine-learning-based predictive maintenance system for marine diesel engines. This objective has been achieved through the development of an integrated pipeline that combines structured sensor-data preprocessing, multiclass fault classification using LightGBM, SHAP-based explainability, and a dashboard-oriented deployment prototype for practical interpretation of model output.
 
-The empirical results demonstrate that the deployed LightGBM pipeline achieves a Macro F1-Score of approximately \textbf{0.80} across 8 distinct engine operating conditions. While this reveals challenges in distinguishing subtle injection faults, the system achieves perfect accuracy (100\%) on critical mechanical failures like Bearing Wear, proving its utility as a safety-critical early warning system. Complementary benchmarking in the exploratory statistics notebook further showed that alternative feature sets and model families can improve some minority-fault diagnostics, especially Fuel Injection recall, even when they do not dominate every aggregate metric.
+The study demonstrates that a lightweight tree-based model can provide useful diagnostic performance for multiclass marine-engine fault classification when applied to structured sensor data. On the held-out test set, the deployed LightGBM model achieved an accuracy of \textbf{0.8900} and a macro F1-score of \textbf{0.8058}. These results indicate that the model performs well across the eight operating conditions considered in this study, especially when compared on a class-balanced basis rather than by overall accuracy alone. The findings further show that the model is particularly effective for mechanically expressive faults such as Bearing Wear and Vibration Anomaly, both of which were classified with perfect F1-scores on the test set. This supports the broader conclusion that faults with clearer vibration-related signatures are more separable in the adopted feature space than faults that manifest through more subtle thermodynamic overlap.
 
-Crucially, the integration of SHAP values reduces the "black-box" limitation of advanced machine learning models. By quantifying the contribution of individual sensors to specific predictions, the system enhances trust and enables marine engineers to validate AI diagnoses against physical principles.
+The project also demonstrates the value of explainability in predictive-maintenance systems. By integrating SHAP-based feature attribution into the deployed workflow, the system moves beyond black-box fault classification and provides feature-level evidence that can be interpreted by an engineer. This is an important contribution because maintenance decisions in marine engineering require not only prediction accuracy, but also interpretable reasoning that can be assessed against physical understanding of engine behaviour.
 
-\section{Summary of Contributions}
-The key contributions of this research include:
+At the deployment level, the project successfully translated the trained model into a working prototype composed of a FastAPI backend, React dashboard, exported model artifacts, and support for live sensor ingestion from a simulator. This prototype confirms that the proposed approach is not limited to offline notebook analysis; rather, it can be organized into a coherent decision-support workflow in which sensor readings are submitted, classified, explained, and presented through a usable interface. In that sense, the project makes a practical contribution by showing how explainable predictive-maintenance logic can be embedded in an operational-style monitoring system.
+
+However, the results also indicate clear limitations. The weakest performance was observed for Fuel Injection Fault, with substantially lower recall than the mechanically dominant classes. Cooling System Fault and Turbocharger Fault were also more difficult to distinguish reliably. This suggests that the present 18-feature snapshot representation, while effective for many classes, is less suited to capturing subtle thermodynamic fault behaviour that may depend on temporal variation, load transitions, or more detailed subsystem-specific measurements. Therefore, the present system should be interpreted as a strong proof of concept for explainable multiclass fault diagnosis, rather than as a final industrial-grade solution for all marine-engine fault modes.
+
+Overall, the study supports the conclusion that explainable machine learning can play a meaningful role in marine diesel-engine predictive maintenance. A carefully designed LightGBM and SHAP pipeline can provide accurate and interpretable diagnostic support, particularly for faults with distinctive sensor signatures, while also serving as a foundation for future work on more difficult fault classes.
+
+\section{Achievement of Objectives}
+The extent to which the project objectives were achieved can be summarized as follows:
+
 \begin{enumerate}
-    \item \textbf{High-Fidelity Simulation Dataset}: Creation of a 10,000-sample synthetic dataset replicating 4-cylinder marine diesel engine dynamics, including normal operation and 7 specific fault classes (e.g., Turbocharger Failure, Bearing Wear).
-    \item \textbf{Optimized XAI Framework}: Implementation of a LightGBM model tuned via Optuna, coupled with a SHAP-based interpretability layer that isolates root causes of failures.
-    \item \textbf{Edge-Ready Architecture}: Design of a full-stack deployment prototype (FastAPI + React) demonstrated to function in low-connectivity maritime environments with local inference and report generation.
-    \item \textbf{Exploratory Statistical Benchmarking}: Comparative evaluation of baseline and optimized variants in \texttt{AIMS Model Comparison.ipynb}, including engineered features, SMOTE, and time-series descriptors for statistical analysis of model behavior.
+    \item \textbf{To design a predictive model using LightGBM for engine health-state classification.} This objective was achieved. A multiclass LightGBM classifier was trained, evaluated, and deployed for classification across eight engine operating conditions using the 18 selected sensor variables.
+    \item \textbf{To implement SHAP for interpretable explanation of model predictions.} This objective was achieved. SHAP was integrated into the analysis workflow and the deployed backend to provide feature-level explanations for predicted fault classes.
+    \item \textbf{To develop a dashboard-based engineering interface for visualization and diagnosis.} This objective was achieved at prototype level. A working frontend-backend system was implemented to support sensor input, fault prediction, explanation display, and report generation.
 \end{enumerate}
 
 \section{Recommendations}
-Based on the findings, the following recommendations are proposed for industry stakeholders and future developers:
+Based on the findings of this study, the following recommendations are proposed:
+
 \begin{enumerate}
-    \item \textbf{Ensemble Modeling for Robustness}: The disparate performance between mechanical (100\% F1) and thermodynamic (30\% F1) faults suggests that a single LightGBM model is insufficient. A \textit{Voting Classifier} combining Gradient Boosting with Neural Networks could capture the subtle thermal transients missed by decision trees.
-    \item \textbf{Adoption of Hybrid Architectures}: Maritime operators should prioritize "Edge-Cloud" architectures where critical inference happens locally on the vessel to ensure safety, while long-term aggregated data is synced to the cloud for fleet-wide analytics.
-    \item \textbf{Sensor Quality Standards}: The high feature importance of vibration sensors ($>14\%$) suggests that investing in high-fidelity accelerometers yields the highest return on investment for predictive maintenance accuracy.
-    \item \textbf{Regulatory Sandboxes}: Classification societies should establish frameworks for certifying AI systems that include "Explainability" as a mandatory acceptance criterion, ensuring human operators remain in the loop.
+    \item \textbf{Use the current system as a decision-support tool rather than a fully autonomous maintenance authority.} The model performs strongly for several fault classes, but weaker performance on some thermodynamic faults means that predictions should still be interpreted alongside engineering judgement and supporting inspection evidence.
+    \item \textbf{Prioritize high-quality vibration, pressure, and lubrication measurements.} The results and SHAP analysis indicate that these variables carry strong diagnostic value, especially for mechanically expressive fault classes.
+    \item \textbf{Maintain consistency between training and deployment preprocessing.} Since the present system depends on a saved \texttt{StandardScaler}, fixed feature ordering, and exported model artifacts, any future operational deployment should preserve the same preprocessing structure to avoid unreliable inference.
+    \item \textbf{Treat explainability as a core system requirement in future marine-AI solutions.} For safety-critical applications such as marine propulsion, interpretable outputs should accompany predictive outputs so that engineers can verify whether the diagnostic reasoning is physically credible.
+    \item \textbf{Undertake further validation before operational shipboard adoption.} Because this project uses a synthetic dataset and simulated deployment environment, additional verification with real engine data and operational scenarios is necessary before the system can be considered for real onboard decision support.
+\end{enumerate}
+
+\section{Limitations of the Study}
+Although the project achieved its primary objectives, several limitations should be acknowledged:
+
+\begin{enumerate}
+    \item \textbf{Synthetic dataset limitation:} The study relies on a synthetic dataset rather than measurements collected directly from an operating marine engine. This is acceptable for simulation and academic model development, but it limits the extent to which the findings can be generalized to real vessel conditions.
+    \item \textbf{Static snapshot modelling:} The deployed classifier uses fixed sensor snapshots rather than explicit time-series sequences. As a result, the model may miss slowly evolving fault behaviour that is better represented through trends, windows, or temporal dependencies.
+    \item \textbf{Limited operational scope:} The prototype demonstrates end-to-end prediction and explainability, but it does not yet include long-term historical storage, fleet-scale analytics, or robust onboard integration with certified marine control systems.
+    \item \textbf{Uneven class performance:} Not all fault classes were diagnosed equally well. In particular, Fuel Injection Fault remained difficult for the present model to detect reliably.
 \end{enumerate}
 
 \section{Future Work}
-While this specific implementation shows promise, several avenues for future research remain:
+Several areas of future work emerge naturally from the present findings:
 
-\subsection{Remaining Useful Life (RUL) Prediction}
-The current system classifies \textit{current} faults. Future iterations should incorporate Long Short-Term Memory (LSTM) networks or Survival Analysis to predict the time-to-failure, answering "When will it fail?" rather than just "Is it failing?".
+\subsection{Temporal Feature Integration}
+Future work should incorporate temporal information such as rolling statistics, trend descriptors, or sequence-based learning models. This would likely improve sensitivity to slowly developing thermodynamic and combustion-related faults that are not fully separable from single-time-step measurements alone.
 
-\subsection{Federated Learning}
-To address data privacy concerns in a competitive industry, Federated Learning could be explored to train models across fleets from different owners without sharing raw operational data, improving model robustness.
+\subsection{Validation with Real Operational Data}
+The most important next step is validation using real engine-monitoring data from laboratory test beds, training simulators, or vessel operations. Such validation would allow the system to be assessed under realistic noise, drift, and operating variability.
 
-\subsection{Digital Twin Integration}
-Ideally, the XAI predictions should be fed into a physics-based Digital Twin. This would allow engineers to simulate the downstream effects of a predicted fault (e.g., "If I delay this bearing change by 24 hours, what is the risk of shaft misalignment?").
+\subsection{Expanded Fault Coverage}
+Future versions of the system could include additional engine fault categories, subsystem-level diagnostics, or severity grading so that the model moves beyond fault classification into richer maintenance triage.
+
+\subsection{Enhanced Decision Support}
+The current dashboard can be extended with fault-history storage, trend visualization, alert logging, and maintenance-action tracking. These additions would make the system more useful as an engineering decision-support platform rather than a single-prediction demonstrator.
+
+\subsection{Remaining Useful Life Estimation}
+An important long-term extension is to move from fault classification toward prognostics by estimating remaining useful life or time-to-failure. This would provide more direct support for maintenance scheduling and resource planning.

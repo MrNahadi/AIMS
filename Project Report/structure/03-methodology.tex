@@ -13,7 +13,7 @@ The starting point of the methodology was the acquisition of a structured engine
 
 The Kaggle data card describes the dataset as a synthetic time-series collection with second-level resolution, more than 10,000 samples, multiple sensor variables related to combustion, exhaust, vibration, lubrication, ambient conditions, and a target column labelled \texttt{Fault\_Label} for health-state classification \cite{kaggle_marine_engine_dataset}. It also states that the dataset contains one normal operating condition and seven fault categories, making it suitable for multiclass diagnostic modelling rather than binary anomaly detection alone. This characteristic is important for the present project because marine-engine maintenance decisions often require distinguishing between different underlying fault mechanisms rather than only identifying whether a fault exists.
 
-The downloaded file used in this project, stored locally as \texttt{marine\_engine\_fault\_dataset.csv}, contains \textbf{10,000 observations} and \textbf{20 columns}. These comprise one timestamp field, \textbf{18 numerical sensor features}, and one target label column (\texttt{Fault\_Label}). During exploratory analysis in the first methodology notebook, the dataset was profiled to verify its suitability for machine learning. The inspection confirmed that the sensor variables were numeric, the class labels were integer-coded, and no missing values were present in either the predictors or the target. Because the timestamp mainly acts as a sequential index rather than a direct physical fault descriptor, it was excluded from the modelling feature space, while the remaining 18 measured variables were retained for analysis and training.
+The downloaded file used in this project contains \textbf{10,000 observations} and \textbf{20 columns}. These comprise one timestamp field, \textbf{18 numerical sensor features}, and one target label column (\texttt{Fault\_Label}). During exploratory analysis in the first methodology notebook, the dataset was profiled to verify its suitability for machine learning. The inspection confirmed that the sensor variables were numeric, the class labels were integer-coded, and no missing values were present in either the predictors or the target. Because the timestamp mainly acts as a sequential index rather than a direct physical fault descriptor, it was excluded from the modelling feature space, while the remaining 18 measured variables were retained for analysis and training.
 
 For consistency throughout this Project Report, the naming of fault classes follows the label mapping used in the downloaded dataset and preprocessing notebooks, namely: Normal, Fuel Injection Fault, Cooling System Fault, Turbocharger Fault, Bearing Wear, Lubrication Oil Degradation, Air Intake Restriction, and Vibration Anomaly. Although the Kaggle page summarizes some categories using broader descriptions, the local CSV and the implemented machine-learning pipeline provide the authoritative class names used for modelling and evaluation in this study.
 
@@ -206,15 +206,15 @@ Geometrically, SMOTE places a new point somewhere along the line segment between
 \subsubsection{Illustrative Example}
 Suppose there are two Bearing Wear samples:
 \begin{enumerate}
-    \item $x_i$: Vibration Z = 2.5 mm/s, Oil Temp = 85°C
-    \item $x_{zi}$: Vibration Z = 3.0 mm/s, Oil Temp = 90°C
+    \item $x_i$: Vibration Z = 2.5 mm/s, Oil Temp = $85\,^{\circ}\mathrm{C}$
+    \item $x_{zi}$: Vibration Z = 3.0 mm/s, Oil Temp = $90\,^{\circ}\mathrm{C}$
     \item Random $\lambda = 0.4$
 \end{enumerate}
 
 Then:
 \begin{align*}
 x_{new}(\text{Vibration Z}) &= 2.5 + 0.4 \times (3.0 - 2.5) = 2.5 + 0.2 = 2.7 \text{ mm/s} \\
-x_{new}(\text{Oil Temp}) &= 85 + 0.4 \times (90 - 85) = 85 + 2 = 87°\text{C}
+x_{new}(\text{Oil Temp}) &= 85 + 0.4 \times (90 - 85) = 85 + 2 = 87\,^{\circ}\mathrm{C}
 \end{align*}
 
 This creates a new Bearing Wear instance with intermediate sensor values that remain consistent with the local minority-class neighbourhood rather than simply copying an existing observation.
@@ -324,7 +324,7 @@ The selected configuration achieved a macro F1-score of approximately 0.8058 on 
 
 This outcome has an important methodological implication. The tuned parameter set did not simply maximize overall accuracy by favouring the dominant Normal class; rather, it produced a model that was capable of near-perfect discrimination where the sensor signatures were highly distinctive, while still struggling where the underlying feature patterns overlapped. In other words, the remaining performance limitations appear to be driven less by obvious underfitting or overfitting of the LightGBM architecture and more by the intrinsic separability of certain fault classes within the available feature space.
 
-The class-wise results support this interpretation. Bearing Wear and Vibration Anomaly achieved F1-scores of 1.0000, while Lubrication Oil Degradation and Air Intake Restriction also recorded strong F1-scores above 0.95. These are fault categories for which the dataset appears to contain comparatively distinctive sensor patterns. By contrast, Fuel Injection Fault, Cooling System Fault, and Turbocharger Fault achieved lower F1-scores of 0.3088, 0.6104, and 0.6946 respectively, suggesting that these classes share more ambiguous pressure-temperature-load relationships with one another or with normal operation. The optimized model therefore appears to be strongest when fault classes occupy relatively separable regions of the feature space and weaker when their signatures overlap substantially.
+The class-wise results support this interpretation. Bearing Wear and Vibration Anomaly achieved F1-scores of 1.0000, while Lubrication Oil Degradation and Air Intake Restriction also recorded strong F1-scores above 0.95. These are fault categories for which the dataset appears to contain comparatively distinctive sensor patterns. By contrast, Fuel Injection Fault, Cooling System Fault, and Turbocharger Fault achieved lower F1-scores of 0.3088, 0.6104, and 0.6946 respectively. This suggests that these classes share more ambiguous pressure, temperature, and load relationships with one another or with normal operation. The optimized model therefore appears to be strongest when fault classes occupy relatively separable regions of the feature space and weaker when their signatures overlap substantially.
 
 From a model-selection perspective, this is a meaningful result. It suggests that the chosen LightGBM configuration was sufficiently expressive to capture the dominant fault patterns present in the dataset, and that further improvements may depend not only on additional tuning but also on richer feature engineering, temporal modelling, or more discriminative class definitions. In this sense, the optimization outcome provides insight not only into model quality, but also into the diagnostic structure of the dataset itself.
 
