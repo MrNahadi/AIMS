@@ -1,35 +1,53 @@
-/* === SYSTEM HEALTH RADAR — Swiss Utilitarian === */
+/* === SYSTEM HEALTH RADAR — Editorial === */
 .system-health-radar {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-medium);
-    border-radius: 0;
-    padding: var(--spacing-md);
+    background: transparent;
+    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-2xl);
     display: flex;
     flex-direction: column;
-    box-shadow: none;
+    height: 100%;
+    overflow: hidden;
+}
+
+.radar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    flex-shrink: 0;
+}
+
+.radar-header h2 {
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+    flex: 1;
 }
 
 .system-health-radar h2 {
     font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 1.25rem;
+    font-weight: 400;
     color: var(--text-primary);
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
     margin: 0 0 var(--spacing-md) 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--border-medium);
-    padding-bottom: var(--spacing-sm);
 }
 
 .system-health-radar .no-data {
     color: var(--text-tertiary);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1rem;
     text-align: center;
     padding: var(--spacing-2xl);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Radar Empty State */
@@ -37,12 +55,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     flex: 1;
 }
 
 .radar-placeholder {
     width: 100%;
-    max-width: 320px;
+    max-width: 280px;
     aspect-ratio: 1;
     display: flex;
     align-items: center;
@@ -55,85 +74,52 @@
 .radar-ghost {
     width: 100%;
     height: 100%;
-    opacity: 0.3;
+    opacity: 0.1;
 }
 
 .radar-empty-label {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     margin-top: var(--spacing-md);
 }
 
-.radar-empty-icon {
-    font-size: 0.9rem;
-    color: var(--text-tertiary);
-}
-
 .radar-empty-params {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--spacing-sm);
-    width: 100%;
-    margin-top: var(--spacing-lg);
-    border-top: 1px solid var(--border-light);
-    padding-top: var(--spacing-md);
-}
-
-.ghost-param {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 4px;
-    padding: 6px;
-    border-radius: 0;
-}
-
-.ghost-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 0;
-    background: var(--border-medium);
-}
-
-.ghost-label {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    color: var(--text-tertiary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    width: 100%;
+    display: none; /* Hide ghosts in editorial mode to keep it clean */
 }
 
 /* Warnings */
 .warning-badge {
-    background: var(--color-danger);
-    color: var(--bg-panel);
-    padding: 6px 14px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 700;
-    margin-bottom: var(--spacing-sm);
+    background: var(--bg-panel);
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    padding: 4px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
     text-align: center;
-    letter-spacing: 0.02em;
-    border-radius: 0;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* Parameter Grid */
 .parameter-status {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
     margin-top: var(--spacing-md);
-    border-top: 1px solid var(--border-strong);
-    padding-top: var(--spacing-md);
+    margin-bottom: 0;
+    border: 1px solid var(--border-strong);
+    border-right: none;
+    border-bottom: none;
+    background: transparent;
+    flex-shrink: 0;
 }
 
 .status-item {
@@ -143,18 +129,14 @@
     text-align: center;
     gap: 4px;
     padding: 8px 4px;
-    border-radius: 0;
-    transition: background var(--transition-fast);
-    background: var(--bg-deep);
-}
-
-.status-item:hover {
-    background: var(--bg-highlight);
+    background: transparent;
+    border-right: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-strong);
 }
 
 .status-label {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
     color: var(--text-secondary);
     white-space: nowrap;
     overflow: hidden;
@@ -164,9 +146,9 @@
 }
 
 .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
     margin-bottom: 2px;
     background: var(--border-medium);
 }
@@ -181,31 +163,28 @@
 
 .status-item.out-of-range .status-label {
     color: var(--color-danger);
-    font-weight: 700;
 }
 
 /* Tooltip */
 .custom-tooltip {
     background: var(--bg-panel);
     border: 1px solid var(--border-strong);
-    border-radius: 0;
     padding: 12px;
-    font-family: var(--font-mono);
-    box-shadow: none;
+    font-family: var(--font-sans);
 }
 
 .tooltip-label {
     color: var(--text-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
     text-transform: uppercase;
     margin-bottom: 4px;
 }
 
 .tooltip-value {
     color: var(--text-secondary);
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
 }
 
 .out-of-range-badge {
@@ -213,12 +192,6 @@
     margin-left: 8px;
     font-size: 0.7rem;
     color: var(--color-danger);
-    font-weight: 700;
-    letter-spacing: 0.05em;
-}
-
-@media (max-width: 1024px) {
-    .parameter-status {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    font-style: italic;
+    font-family: var(--font-serif);
 }

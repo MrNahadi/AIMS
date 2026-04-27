@@ -1,70 +1,44 @@
-/* === PREDICTION DISPLAY — Swiss Utilitarian === */
+/* === PREDICTION DISPLAY — Editorial === */
 .prediction-display {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-medium);
-    border-radius: 0;
-    padding: var(--spacing-md);
+    background: transparent;
+    padding: var(--spacing-md) var(--spacing-lg);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-sm);
+    height: 100%;
+    overflow: hidden;
     position: relative;
-    box-shadow: none;
 }
 
 /* Status section */
 .status-section {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    border-bottom: 1px solid var(--border-medium);
-    padding-bottom: var(--spacing-sm);
-}
-
-.status-section.no-prediction {
-    padding: var(--spacing-lg) 0;
-    color: var(--text-tertiary);
-    font-family: var(--font-mono);
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
 }
 
 .status-message {
     font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--text-secondary);
-    text-transform: uppercase;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text-primary);
 }
 
 .status-detail {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-tertiary);
-    margin-top: 4px;
-}
-
-/* Enhanced Standby State */
-.prediction-display.standby {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.standby-header {
-    display: flex;
-    justify-content: flex-end;
-}
-
-.standby-badge {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
     color: var(--text-secondary);
-    letter-spacing: 0.05em;
-    background: transparent;
-    padding: 4px 10px;
-    border-radius: 0;
-    border: 1px solid var(--border-medium);
     text-transform: uppercase;
-    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+}
+
+/* Standby State */
+.prediction-display.standby {
+    justify-content: center;
+    align-items: center;
 }
 
 .standby-visual {
@@ -72,123 +46,31 @@
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-sm);
-    padding: var(--spacing-md) 0;
-    flex: 1;
-    justify-content: center;
-}
-
-.standby-ring-container {
-    width: 64px;
-    height: 64px;
-    border: 1px solid var(--border-medium);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-}
-
-.standby-ring {
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--border-strong);
-    border-radius: 50%;
-}
-
-.standby-orbit {
-    display: none; /* removed animation */
-}
-
-.standby-text {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
+    text-align: center;
 }
 
 .standby-title {
     font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 800;
+    font-size: 1.25rem;
     color: var(--text-primary);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
 }
 
 .standby-subtitle {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.9rem;
     color: var(--text-secondary);
-    letter-spacing: 0.05em;
-}
-
-.standby-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border-strong);
-    border-radius: 0;
-    border: 1px solid var(--border-strong);
-}
-
-.standby-metric {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 12px 10px;
-    background: var(--bg-panel);
-}
-
-.standby-metric-label {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--text-tertiary);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-weight: 600;
-}
-
-.standby-metric-value {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--text-primary);
-}
-
-/* Icons */
-.success-icon,
-.alert-icon,
-.warning-icon {
-    font-size: 1.5rem;
-    margin-bottom: var(--spacing-xs);
-}
-
-.success-icon { color: var(--color-success); }
-.alert-icon { color: var(--color-danger); }
-.warning-icon { color: var(--color-warning); }
-
-/* Titles */
-.success-title,
-.alert-title {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    margin: 0;
 }
 
 /* Fault Label */
 .fault-label {
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    font-size: 2rem;
+    font-weight: 400;
     color: var(--text-primary);
-    text-align: center;
-    margin-top: 0;
+    text-align: left;
+    margin: 4px 0;
+    line-height: 1.1;
 }
 
 .prediction-display.critical .fault-label {
@@ -205,27 +87,29 @@
 
 /* Confidence */
 .confidence-display {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
     color: var(--text-secondary);
-    margin-top: var(--spacing-xs);
-    background: var(--bg-deep);
-    padding: 6px 14px;
-    border-radius: 0;
+    margin-top: 0;
+    margin-bottom: var(--spacing-sm);
+    background: transparent;
+    padding: 2px 0;
+    border-bottom: 1px dashed var(--border-light);
     letter-spacing: 0.02em;
-    border: 1px solid var(--border-medium);
 }
 
 .confidence-display strong {
     color: var(--text-primary);
-    font-weight: 700;
+    font-weight: 600;
 }
 
-/* Probability Bars */
+/* Probability Bars - simplified for editorial */
 .chart-section {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
 }
 
 .bar-label-row {
@@ -233,11 +117,9 @@
     align-items: center;
     justify-content: space-between;
     height: 24px;
-    background: var(--bg-deep);
-    border-radius: 0;
+    background: var(--bg-panel);
     position: relative;
-    overflow: hidden;
-    border: 1px solid var(--border-medium);
+    border: 1px solid var(--border-strong);
 }
 
 .bar-bg-fill {
@@ -246,8 +128,7 @@
     top: 0;
     bottom: 0;
     z-index: 0;
-    transition: width var(--transition-fast);
-    border-radius: 0;
+    background: var(--border-subtle);
 }
 
 .bar-label-left {
@@ -259,65 +140,46 @@
 }
 
 .bar-label-color {
-    width: 8px;
-    height: 8px;
-    border-radius: 0;
-    border: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
 }
 
 .bar-label-name {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    font-weight: 600;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    color: var(--text-primary);
     text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .bar-label-value {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 800;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
     color: var(--text-primary);
     padding-right: 12px;
     z-index: 1;
 }
 
 /* Buttons */
-.view-details-btn {
-    background: transparent;
-    border: 1px solid var(--text-primary);
-    border-radius: 0;
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 12px;
-    cursor: pointer;
-    transition: all var(--transition-fast);
-}
-
-.view-details-btn:hover {
-    background: var(--text-primary);
-    color: var(--bg-panel);
-}
-
+.view-details-btn,
 .export-btn {
     background: transparent !important;
     border: 1px solid var(--border-strong) !important;
-    border-radius: 0 !important;
     color: var(--text-primary) !important;
-    font-family: var(--font-mono) !important;
-    font-size: 0.85rem !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.75rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
-    padding: 12px !important;
+    padding: 10px !important;
     cursor: pointer !important;
     transition: all var(--transition-fast) !important;
+    width: 100%;
+    margin-top: 8px;
 }
 
+.view-details-btn:hover,
 .export-btn:hover {
     background: var(--border-strong) !important;
     color: var(--bg-panel) !important;

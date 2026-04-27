@@ -12,11 +12,11 @@ const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapV
         : [];
 
     const getStatusIcon = (label) => {
-        if (!label || label === 'Normal') return <div className="success-icon" aria-hidden="true">✓</div>;
+        if (!label || label === 'Normal') return <div className="success-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>;
         if (['Fuel Injection Fault', 'Cooling System Fault', 'Air Intake Restriction', 'Turbocharger Fault'].includes(label)) {
-            return <div className="warning-icon" aria-hidden="true">⚠️</div>;
+            return <div className="warning-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>;
         }
-        return <div className="alert-icon" aria-hidden="true">⚠️</div>;
+        return <div className="alert-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>;
     };
 
     const getStatusClass = (label) => {
@@ -116,7 +116,6 @@ const PredictionDisplay = ({ probabilities, predictionLabel, sensorValues, shapV
     return (
         <div className={`prediction-display ${getStatusClass(predictionLabel)}`}>
             <div className="status-section">
-                {getStatusIcon(predictionLabel)}
                 <h3 className={predictionLabel === 'Normal' ? 'success-title' : 'alert-title'}>
                     DIAGNOSTIC RESULT
                 </h3>

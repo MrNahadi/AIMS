@@ -10,13 +10,13 @@ const GlossaryModal = ({ isOpen, onClose }) => {
                 <div className="glossary-header">
                     <h2>AIMS Feature Glossary</h2>
                     <button className="close-btn" onClick={onClose} aria-label="Close glossary">
-                        ✕
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
 
                 <div className="glossary-content">
                     <div className="glossary-section">
-                        <div className="glossary-icon">🎯</div>
+                        <div className="glossary-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
                         <h3>Fault Prediction</h3>
                         <p>
                             The AI system analyzes sensor data to predict potential faults in marine engine systems.
@@ -35,7 +35,7 @@ const GlossaryModal = ({ isOpen, onClose }) => {
                     </div>
 
                     <div className="glossary-section">
-                        <div className="glossary-icon">📊</div>
+                        <div className="glossary-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
                         <h3>Explainability (SHAP Values)</h3>
                         <p>
                             SHAP (SHapley Additive exPlanations) values show which sensor readings most influenced
@@ -49,7 +49,6 @@ const GlossaryModal = ({ isOpen, onClose }) => {
                     </div>
 
                     <div className="glossary-section">
-                        <div className="glossary-icon">🔍</div>
                         <h3>System Health Monitoring</h3>
                         <p>
                             Real-time comparison of current sensor readings against safe operating ranges.
@@ -63,7 +62,6 @@ const GlossaryModal = ({ isOpen, onClose }) => {
                     </div>
 
                     <div className="glossary-section">
-                        <div className="glossary-icon">⚙️</div>
                         <h3>Sensor Parameters</h3>
                         <p>Key measurements monitored by the system:</p>
                         <ul>

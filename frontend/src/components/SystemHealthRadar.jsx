@@ -149,15 +149,16 @@ const SystemHealthRadar = ({ sensorValues }) => {
 
     return (
         <div className="system-health-radar">
-            <h2>System Health Overview</h2>
+            <div className="radar-header">
+                <h2>System Health Overview</h2>
+                {outOfRangeCount > 0 && (
+                    <div className="warning-badge" aria-live="polite">
+                        {outOfRangeCount} parameter{outOfRangeCount > 1 ? 's' : ''} out of safe range
+                    </div>
+                )}
+            </div>
 
-            {outOfRangeCount > 0 && (
-                <div className="warning-badge">
-                    ⚠️ {outOfRangeCount} parameter{outOfRangeCount > 1 ? 's' : ''} out of safe range
-                </div>
-            )}
-
-            <ResponsiveContainer width="100%" height={220}>
+            <ResponsiveContainer width="100%" height={180}>
                 <RadarChart data={radarData}>
                     <PolarGrid gridType="polygon" stroke="#e5e5e5" />
                     <PolarAngleAxis dataKey="parameter" tick={{ fontSize: 10, fill: '#888888', fontFamily: 'JetBrains Mono' }} />

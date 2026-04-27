@@ -1,254 +1,122 @@
-/* AIMS — AI Marine Intelligent System · Swiss Utilitarian Design System */
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600&display=swap');
 
 :root {
-  /* === SWISS MONOCHROME PALETTE === */
-  --bg-void: #ffffff;
-  --bg-deep: #f7f7f7;
-  --bg-panel: #ffffff;
-  --bg-surface: #fcfcfc;
-  --bg-elevated: #ffffff;
-  --bg-highlight: #f0f0f0;
+  /* Editorial Palette */
+  --bg-void: #FFFFFF; /* Main background */
+  --bg-panel: #FFFFFF; /* Secondary background / paper */
+  --bg-deep: #F5F5F5; /* Slightly darker paper */
+  --bg-highlight: #EAEAEA;
+  
+  --text-primary: #000000; /* Stark black */
+  --text-secondary: #333333;
+  --text-tertiary: #666666;
+  --text-inverse: #FFFFFF;
+  
+  /* Accents */
+  --primary: #C6613F; /* Terracotta */
+  --primary-bright: #D97757;
+  --secondary: #3898EC; /* Bright blue */
 
-  /* Primary Accent: Swiss Red */
-  --primary: #ea2817;
-  --primary-dim: rgba(234, 40, 23, 0.1);
-  --primary-bright: #ff3322;
+  /* Semantic */
+  --color-success: #3898EC; /* Blue for healthy streams */
+  --color-success-light: rgba(56, 152, 236, 0.1);
+  --color-warning: #D97757;
+  --color-warning-light: rgba(217, 119, 87, 0.1);
+  --color-danger: #C6613F; /* Terracotta for critical */
+  --color-danger-light: rgba(198, 97, 63, 0.1);
+  --color-info: #000000;
 
-  /* Neutrals */
-  --ink-navy: #111111;
-  --ink-deep: #000000;
-  --ink-light: #555555;
-  --sepia: #111111; /* mapped to dark for compatibility */
-  --sepia-light: #444444;
-  --sepia-faded: #888888;
-  --ochre: #111111;
+  /* Borders - Editorial thin lines */
+  --border-subtle: rgba(0, 0, 0, 0.1);
+  --border-light: rgba(0, 0, 0, 0.2);
+  --border-medium: rgba(0, 0, 0, 0.4);
+  --border-strong: #000000;
+  --border-ink: #000000;
 
-  /* Semantic mapping for legacy variable names */
-  --parchment: #ffffff;
-  --parchment-warm: #f7f7f7;
-  --paper: #ffffff;
-  --vellum: #fafafa;
-  --vellum-dark: #f0f0f0;
+  /* Typography */
+  --font-display: 'Lora', Georgia, serif;
+  --font-serif: 'Lora', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Menlo', 'Monaco', 'Courier New', monospace;
+  --font-body: 'Lora', Georgia, serif;
 
-  /* Semantic Colors - High Contrast */
-  --color-success: #00aa44;
-  --color-success-dim: rgba(0, 170, 68, 0.10);
-  --color-success-light: #e6f7ec;
-  --color-warning: #ff8c00;
-  --color-warning-dim: rgba(255, 140, 0, 0.10);
-  --color-warning-light: #fff3e5;
-  --color-danger: #ea2817;
-  --color-danger-dim: rgba(234, 40, 23, 0.10);
-  --color-danger-light: #fceae8;
-  --color-info: #0055ff;
-  --color-info-dim: rgba(0, 85, 255, 0.10);
-
-  /* Text */
-  --text-primary: #111111;
-  --text-secondary: #555555;
-  --text-tertiary: #888888;
-  --text-muted: #aaaaaa;
-  --text-inverse: #ffffff;
-
-  /* Borders — Minimal */
-  --border-subtle: #eeeeee;
-  --border-light: #e5e5e5;
-  --border-medium: #d0d0d0;
-  --border-strong: #111111;
-  --border-ink: #111111;
-
-  /* Chart grid */
-  --grid-color: #f0f0f0;
-  --grid-color-strong: #e0e0e0;
-
-  /* === TYPOGRAPHY === */
-  --font-display: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
-  --font-body: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-
-  /* === SPACING === */
-  --nav-height: 56px;
+  /* Spacing */
   --spacing-xs: 4px;
-  --spacing-sm: 6px;
-  --spacing-md: 12px;
-  --spacing-lg: 16px;
-  --spacing-xl: 20px;
-  --spacing-2xl: 32px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
 
-  /* === EFFECTS — Flattened === */
-  --shadow-sm: none;
-  --shadow-panel: none;
-  --shadow-elevated: none;
-  --shadow-sepia: none;
-
-  --transition-fast: 150ms ease;
-  --transition-normal: 300ms ease;
-  --transition-bounce: 300ms ease;
-  --transition-ink: 200ms ease;
-
-  /* === Z-INDEX === */
+  /* Transitions & Z-index */
+  --transition-fast: 0.2s ease;
   --z-background: -1;
   --z-content: 1;
   --z-header: 100;
   --z-overlay: 200;
   --z-modal: 300;
-  --z-tooltip: 400;
-
-  /* === DECORATIVE === */
-  --ornament: '';
-  --rule-ornament: '';
 }
 
-/* === RESET === */
-*,
-*::before,
-*::after {
+/* Reset */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html,
-body {
-  height: 100%;
-  width: 100%;
-  overflow-x: hidden;
-}
-
-body {
+html, body, #root {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden; /* Zero scroll */
   background-color: var(--bg-void);
   color: var(--text-primary);
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-serif); /* Base is serif for editorial feel */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  position: relative;
-  letter-spacing: -0.01em;
 }
 
-/* Base structural grid background */
-body::before {
+/* Noise texture overlay for a paper feel */
+body::after {
   content: '';
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: var(--z-background);
   pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 39px,
-      var(--border-subtle) 39px,
-      var(--border-subtle) 40px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent,
-      transparent 39px,
-      var(--border-subtle) 39px,
-      var(--border-subtle) 40px
-    );
-}
-
-/* === ACCESSIBILITY === */
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+  z-index: 9999;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  text-wrap: balance;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 500;
   letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
-button, a, input, select, textarea {
-  touch-action: manipulation;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-body {
-  padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-}
-
-/* === SCROLLBAR — Minimal === */
+/* Global scrollbar for internal elements if they really need it */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
-
 ::-webkit-scrollbar-track {
-  background: var(--bg-deep);
-  border-left: 1px solid var(--border-light);
+  background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: var(--border-medium);
-  border-radius: 0;
+  background: var(--border-light);
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-tertiary);
+  background: var(--border-strong);
 }
 
-/* === UTILITIES === */
-.font-display { font-family: var(--font-display); }
-.font-mono { font-family: var(--font-mono); }
-
-/* === ANIMATIONS === */
-@keyframes pulse-opacity {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
+/* Animations */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.2s ease-out forwards;
-}
-
-/* === DECORATIVE RULE — Removed === */
-.ornamental-rule {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  color: var(--text-tertiary);
-  font-size: 0.75rem;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-}
-
-.ornamental-rule::before,
-.ornamental-rule::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border-medium);
+@keyframes drawLine {
+  from { width: 0; }
+  to { width: 100%; }
 }

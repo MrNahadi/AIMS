@@ -119,7 +119,6 @@ const MaintenanceRecommendations = ({ predictionLabel, sensorData, shapValues, o
         return (
             <div className="maintenance-recommendations standby-mode">
                 <div className="recommendations-header">
-                    <div className="recommendation-icon" aria-hidden="true">📋</div>
                     <div>
                         <h3>Maintenance Protocols</h3>
                     </div>
@@ -161,14 +160,22 @@ const MaintenanceRecommendations = ({ predictionLabel, sensorData, shapValues, o
 
     return (
         <div className={`maintenance-recommendations ${getPriorityClass()}`}>
-            <div className="recommendations-header">
-                <div className="recommendation-icon" aria-hidden="true">
-                    {isCritical ? '🛠️' : '✅'}
-                </div>
-                <div>
+            <div className="recommendations-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <h3>Start Maintenance Protocols</h3>
                     {isGemini && <span className="source-badge">Start Gemini Protocol</span>}
                 </div>
+                
+                {!isGemini && !loading && (
+                    <button
+                        className="gemini-enhance-btn"
+                        style={{ marginTop: 0, padding: '6px 12px' }}
+                        onClick={() => setGeminiRequested(true)}
+                        aria-label="Get AI-enhanced recommendations from Gemini"
+                    >
+                        Enhance with AI
+                    </button>
+                )}
             </div>
 
             <div className="recommendations-content">
@@ -204,17 +211,6 @@ const MaintenanceRecommendations = ({ predictionLabel, sensorData, shapValues, o
                             No specific protocols defined for this state.
                         </div>
                     )
-                )}
-
-                {isCritical && !isGemini && !loading && (
-                    <button
-                        className="gemini-enhance-btn"
-                        onClick={() => setGeminiRequested(true)}
-                        aria-label="Get AI-enhanced recommendations from Gemini"
-                    >
-                        <span className="gemini-icon" aria-hidden="true">✦</span>
-                        Enhance with Gemini AI
-                    </button>
                 )}
             </div>
         </div>

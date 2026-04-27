@@ -1,24 +1,20 @@
-/* === SENSOR INPUT FORM — Swiss Utilitarian === */
+/* === SENSOR INPUT FORM — Editorial === */
 .sensor-input-form {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-medium);
-    border-radius: 0;
-    padding: var(--spacing-md);
+    background: transparent;
+    padding: var(--spacing-lg);
     display: flex;
     flex-direction: column;
-    flex: 1;
+    height: 100%;
+    overflow: hidden;
     gap: var(--spacing-md);
-    box-shadow: none;
 }
 
 .sensor-input-form h2 {
     font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: 400;
     color: var(--text-primary);
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    border-bottom: 1px solid var(--border-medium);
+    border-bottom: 1px solid var(--border-strong);
     padding-bottom: var(--spacing-sm);
     margin: 0;
     display: flex;
@@ -31,51 +27,52 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    flex-shrink: 0;
 }
 
 .current-scenario {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
     color: var(--text-secondary);
     display: flex;
     gap: var(--spacing-sm);
-    padding: var(--spacing-sm);
-    background: var(--bg-deep);
-    border-radius: 0;
-    border-left: 4px solid var(--primary);
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px dashed var(--border-light);
 }
 
 .scenario-name {
     color: var(--text-primary);
-    font-weight: 600;
+    font-style: italic;
 }
 
 .preset-buttons {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .live-data-panel {
-    border: 1px solid var(--border-medium);
-    background: var(--bg-deep);
-    padding: var(--spacing-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-panel);
+    padding: var(--spacing-md);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
+    flex-shrink: 0;
 }
 
 .live-data-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-sm);
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: var(--spacing-sm);
 }
 
 .live-data-title {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-primary);
@@ -85,87 +82,51 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     color: var(--text-secondary);
-    text-transform: uppercase;
-}
-
-.live-sync-toggle input {
-    margin: 0;
 }
 
 .live-data-meta {
     display: flex;
     justify-content: space-between;
-    gap: var(--spacing-sm);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
 }
 
 .live-fetch-btn {
     background: transparent;
-    border: 1px solid var(--primary);
-    color: var(--primary);
-    font-family: var(--font-mono);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    padding: 8px 10px;
+    padding: 6px 12px;
     cursor: pointer;
     transition: all var(--transition-fast);
 }
 
 .live-fetch-btn:hover {
-    background: var(--primary);
+    background: var(--border-strong);
     color: var(--bg-panel);
-}
-
-.live-fetch-btn:disabled {
-    border-color: var(--border-medium);
-    color: var(--text-tertiary);
-    cursor: not-allowed;
 }
 
 .preset-btn {
     background: transparent;
-    border: 1px solid var(--border-medium);
-    border-radius: 0;
+    border: 1px solid var(--border-light);
     color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 6px 4px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    padding: 4px 8px;
     cursor: pointer;
     transition: all var(--transition-fast);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
 }
 
 .preset-btn:hover {
-    background: var(--bg-deep);
+    border-color: var(--border-strong);
     color: var(--text-primary);
-    border-color: var(--text-primary);
-}
-
-.preset-btn.normal:hover {
-    border-color: var(--color-success);
-    color: var(--color-success);
-    background: var(--color-success-light);
-}
-
-.preset-btn.minor:hover {
-    border-color: var(--color-warning);
-    color: var(--color-warning);
-    background: var(--color-warning-light);
-}
-
-.preset-btn.critical:hover {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
-    background: var(--color-danger-light);
 }
 
 /* Form */
@@ -173,28 +134,28 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-height: 0;
 }
 
-/* Inputs Grid — Structural table layout */
+/* Inputs Grid — like a scientific table */
 .sensor-inputs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     border: 1px solid var(--border-strong);
-    border-radius: 0;
+    border-bottom: none;
     flex: 1;
-    align-content: stretch;
+    overflow-y: auto; /* Allow scroll if too many inputs, but styled cleanly */
 }
 
 .input-group {
     background: var(--bg-panel);
-    padding: 6px 10px;
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
-    transition: background var(--transition-fast);
-    border-bottom: 1px solid var(--border-medium);
-    border-right: 1px solid var(--border-medium);
+    gap: 4px;
+    border-bottom: 1px solid var(--border-strong);
+    border-right: 1px solid var(--border-strong);
     position: relative;
 }
 
@@ -202,126 +163,70 @@
     border-right: none;
 }
 
-.input-group:nth-last-child(-n+2) {
-    border-bottom: none;
-}
-
 .input-group:focus-within {
-    background: var(--bg-highlight);
+    background: var(--bg-deep);
 }
 
 .input-group label {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
     color: var(--text-secondary);
-    font-weight: 600;
     display: flex;
     justify-content: space-between;
-    letter-spacing: 0.02em;
     text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .input-group .unit {
     color: var(--text-tertiary);
-    font-weight: 400;
+    font-style: italic;
+    text-transform: lowercase;
+    font-family: var(--font-serif);
 }
 
 .input-group input {
     background: transparent;
     border: none;
     color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    font-weight: 800;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
     width: 100%;
     padding: 0;
 }
 
 .input-group input:focus {
     outline: none;
-    color: var(--primary);
 }
 
-/* Focused indicator */
-.input-group::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: transparent;
-    transition: background var(--transition-fast);
-}
-
-.input-group:focus-within::after {
-    background: var(--primary);
-}
-
-/* Analyze Button — Utilitarian block */
+/* Analyze Button */
 .analyze-btn {
-    margin-top: var(--spacing-sm);
-    background: var(--text-primary);
+    margin-top: var(--spacing-md);
+    background: var(--border-strong);
     border: none;
-    border-radius: 0;
     color: var(--bg-panel);
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
     letter-spacing: 0.05em;
-    padding: 10px;
+    padding: 12px;
     cursor: pointer;
     text-transform: uppercase;
     transition: all var(--transition-fast);
+    flex-shrink: 0;
 }
 
 .analyze-btn:hover {
     background: var(--primary);
 }
 
-.analyze-btn:active {
-    opacity: 0.9;
-}
-
-.analyze-btn:disabled {
-    background: var(--border-medium);
-    color: var(--text-tertiary);
-    cursor: not-allowed;
-}
-
 /* Error */
 .error-message {
-    background: var(--color-danger);
-    color: var(--bg-panel);
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 0.85rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.9rem;
     padding: var(--spacing-sm) var(--spacing-md);
     margin-bottom: var(--spacing-md);
-    border-radius: 0;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .live-data-header,
-    .live-data-meta {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .sensor-inputs {
-        grid-template-columns: 1fr;
-    }
-    .input-group:nth-child(2n) {
-        border-right: 1px solid var(--border-medium);
-    }
-    .input-group {
-        border-right: none;
-    }
-    .input-group:nth-last-child(-n+2) {
-        border-bottom: 1px solid var(--border-medium);
-    }
-    .input-group:last-child {
-        border-bottom: none;
-    }
 }
