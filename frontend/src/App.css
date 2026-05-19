@@ -74,7 +74,7 @@
 .header-controls {
     display: flex;
     align-items: center;
-    gap: var(--spacing-2xl);
+    gap: var(--spacing-md);
 }
 
 .status-indicator {
@@ -95,7 +95,7 @@
     border-radius: 50%;
 }
 
-.data-bank-btn {
+.header-tool-btn {
     background: transparent;
     border: 1px solid var(--border-strong);
     color: var(--text-primary);
@@ -112,7 +112,7 @@
     transition: all 0.2s ease;
 }
 
-.data-bank-btn:hover {
+.header-tool-btn:hover {
     background: var(--text-primary);
     color: var(--bg-void);
 }

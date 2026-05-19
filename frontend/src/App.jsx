@@ -5,6 +5,7 @@ import SystemHealthRadar from './components/SystemHealthRadar';
 import MaintenanceRecommendations from './components/MaintenanceRecommendations';
 import GlossarySidePanel from './components/GlossarySidePanel';
 import ExplainabilityModal from './components/ExplainabilityModal';
+import Engine3DModal from './components/Engine3DModal';
 import './App.css';
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
     const [error, setError] = useState(null);
     const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
     const [isExplainabilityOpen, setIsExplainabilityOpen] = useState(false);
+    const [isEngine3DOpen, setIsEngine3DOpen] = useState(false);
 
     const handlePredictionReceived = (predictionData, inputSensorValues) => {
         try {
@@ -53,7 +55,19 @@ function App() {
                         <span>SYSTEM ONLINE</span>
                     </div>
                     <button
-                        className="data-bank-btn"
+                        className="header-tool-btn"
+                        onClick={() => setIsEngine3DOpen(true)}
+                        aria-label="Open 3D engine diagnostic"
+                    >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                        3D ENGINE
+                    </button>
+                    <button
+                        className="header-tool-btn data-bank-btn"
                         onClick={() => setIsGlossaryOpen(true)}
                         aria-label="Open Data Bank"
                     >
@@ -113,6 +127,15 @@ function App() {
             <ExplainabilityModal
                 isOpen={isExplainabilityOpen}
                 onClose={() => setIsExplainabilityOpen(false)}
+                shapValues={shapValues}
+            />
+
+            <Engine3DModal
+                isOpen={isEngine3DOpen}
+                onClose={() => setIsEngine3DOpen(false)}
+                predictionLabel={predictionLabel}
+                probabilities={probabilities}
+                sensorValues={sensorValues}
                 shapValues={shapValues}
             />
         </div>

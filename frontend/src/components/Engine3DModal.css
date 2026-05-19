@@ -1,0 +1,289 @@
+/* === 3D ENGINE MODAL === */
+.engine-modal-overlay {
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.engine-modal {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 0;
+    width: min(1180px, 94vw);
+    height: min(780px, 88vh);
+    display: flex;
+    flex-direction: column;
+    box-shadow: none;
+    position: relative;
+}
+
+.engine-modal-header {
+    flex: 0 0 auto;
+}
+
+.engine-modal-body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--spacing-md);
+}
+
+.engine-fault-viewer {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-panel);
+    overflow: hidden;
+}
+
+.engine-frame {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        var(--bg-deep);
+    background-size: 34px 34px;
+}
+
+.engine-iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    display: block;
+    border: 0;
+}
+
+.engine-zone-marker {
+    position: absolute;
+    top: 28%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.zone-pulse {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--text-primary);
+    background: rgba(255, 255, 255, 0.74);
+    position: relative;
+}
+
+.zone-pulse::after {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    border: 1px solid currentColor;
+    animation: enginePulse 1.8s ease-out infinite;
+}
+
+.zone-label {
+    max-width: 190px;
+    padding: 7px 9px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.engine-fault-viewer.normal .zone-pulse,
+.engine-fault-viewer.normal .engine-state-label {
+    color: var(--color-success);
+}
+
+.engine-fault-viewer.warning .zone-pulse,
+.engine-fault-viewer.warning .engine-state-label {
+    color: var(--color-warning);
+}
+
+.engine-fault-viewer.critical .zone-pulse,
+.engine-fault-viewer.critical .engine-state-label {
+    color: var(--color-danger);
+}
+
+.engine-fault-viewer.standby .zone-pulse,
+.engine-fault-viewer.standby .engine-state-label {
+    color: var(--text-secondary);
+}
+
+.engine-diagnostic-overlay {
+    border-left: 1px solid var(--border-strong);
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.96);
+}
+
+.engine-overlay-header,
+.engine-subsystem,
+.engine-driver-row,
+.engine-alert-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+}
+
+.engine-state-label,
+.engine-confidence,
+.engine-subsystem span,
+.engine-overlay-section h3,
+.engine-driver-row,
+.engine-alert-row,
+.engine-muted {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.engine-state-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.engine-confidence {
+    border: 1px solid var(--border-strong);
+    padding: 5px 8px;
+    font-size: 0.68rem;
+    color: var(--text-primary);
+}
+
+.engine-fault-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.2vw, 2.4rem);
+    line-height: 1.05;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: var(--spacing-sm);
+}
+
+.engine-subsystem {
+    align-items: flex-start;
+    border-bottom: 1px dashed var(--border-light);
+    padding-bottom: var(--spacing-sm);
+}
+
+.engine-subsystem span {
+    flex: 0 0 auto;
+    font-size: 0.66rem;
+    color: var(--text-tertiary);
+}
+
+.engine-subsystem strong {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    text-align: right;
+    color: var(--text-primary);
+}
+
+.engine-summary {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.engine-overlay-section {
+    border-top: 1px solid var(--border-strong);
+    padding-top: var(--spacing-sm);
+}
+
+.engine-overlay-section h3 {
+    margin-bottom: var(--spacing-sm);
+    font-size: 0.7rem;
+    color: var(--text-tertiary);
+}
+
+.engine-driver-list,
+.engine-alert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.engine-driver-row,
+.engine-alert-row {
+    min-height: 30px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.68rem;
+}
+
+.engine-driver-row span,
+.engine-alert-row span {
+    color: var(--text-secondary);
+}
+
+.engine-driver-row strong,
+.engine-alert-row strong {
+    font-size: 0.7rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.engine-alert-row strong {
+    color: var(--color-danger);
+}
+
+.engine-muted {
+    font-size: 0.68rem;
+    line-height: 1.45;
+    color: var(--text-tertiary);
+}
+
+@keyframes enginePulse {
+    from {
+        opacity: 0.65;
+        transform: scale(0.7);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+@media (max-width: 920px) {
+    .engine-modal {
+        height: 90vh;
+    }
+
+    .engine-fault-viewer {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(320px, 1fr) auto;
+    }
+
+    .engine-diagnostic-overlay {
+        border-left: 0;
+        border-top: 1px solid var(--border-strong);
+        max-height: 320px;
+    }
+}
+
+@media (max-width: 640px) {
+    .engine-modal {
+        width: 96vw;
+        height: 92vh;
+    }
+
+    .engine-modal-body {
+        padding: var(--spacing-sm);
+    }
+
+    .engine-diagnostic-overlay {
+        padding: var(--spacing-md);
+    }
+
+    .engine-zone-marker {
+        top: 22%;
+        left: 52%;
+    }
+
+}
